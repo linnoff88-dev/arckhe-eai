@@ -9,9 +9,9 @@ let xp = 0;
 let level = 1;
 
 const REGIONS = [
-  { id: 0, name: 'Sistema Solar', color: '#f59e0b', icon: '☀️', unlockLevel: 1, missions: 50 },
+  { id: 0, name: 'Sistema Solar', color: '#6C67BD', icon: '☀️', unlockLevel: 1, missions: 50 },
   { id: 1, name: 'Lua e Satélites', color: '#94a3b8', icon: '🌙', unlockLevel: 5, missions: 50 },
-  { id: 2, name: 'Estrelas', color: '#fbbf24', icon: '⭐', unlockLevel: 10, missions: 50 },
+  { id: 2, name: 'Estrelas', color: '#AA85B1', icon: '⭐', unlockLevel: 10, missions: 50 },
   { id: 3, name: 'Nebulosas', color: '#8b5cf6', icon: '🌌', unlockLevel: 15, missions: 50 },
   { id: 4, name: 'Galáxias', color: '#6366f1', icon: '🌀', unlockLevel: 20, missions: 50 },
   { id: 5, name: 'Buracos Negros', color: '#1e1b4b', icon: '🕳️', unlockLevel: 30, missions: 50 },
@@ -215,14 +215,14 @@ function drawMenu() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   drawStars();
 
-  ctx.fillStyle = '#fbbf24';
+  ctx.fillStyle = '#AA85B1';
   ctx.font = 'bold 32px Arial';
   ctx.textAlign = 'center';
   ctx.fillText('🚀 ASTRONOMY VOYAGER', canvas.width / 2, 58);
 
   ctx.fillStyle = 'rgba(0,0,0,0.5)';
   ctx.fillRect(10, 10, 260, 30);
-  ctx.fillStyle = '#fbbf24';
+  ctx.fillStyle = '#AA85B1';
   ctx.font = '12px Arial';
   ctx.textAlign = 'left';
   ctx.fillText(`💰${coins}  💎${gems}  ⭐Lv.${level}  🪐${planetsDiscovered}`, 18, 28);
@@ -266,7 +266,7 @@ function drawMenu() {
 
       ctx.fillStyle = 'rgba(0,0,0,0.3)';
       ctx.fillRect(175, y + 34, 80, 9);
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = '#AA85B1';
       ctx.fillRect(175, y + 34, (completed / region.missions) * 80, 9);
 
       if (!unlocked) {
@@ -331,7 +331,7 @@ function drawMissions() {
       const completed = (missionsCompleted[region.id] || 0) > i;
       const available = (missionsCompleted[region.id] || 0) >= i;
 
-      ctx.fillStyle = completed ? '#fbbf24' : (available ? region.color : '#333');
+      ctx.fillStyle = completed ? '#AA85B1' : (available ? region.color : '#333');
       ctx.globalAlpha = completed ? 1 : (available ? 0.8 : 0.4);
       ctx.fillRect(x, y, btnSize, btnSize);
 
@@ -368,7 +368,7 @@ function drawMission() {
   ctx.fillText(`${region.icon} Missêo ${currentMission + 1}`, canvas.width / 2, 28);
 
   if (streak > 0) {
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = 'bold 13px Arial';
     ctx.textAlign = 'left';
     ctx.fillText(`🔥 ${streak}`, 10, 28);
@@ -414,7 +414,7 @@ function drawMission() {
   });
 
   if (questionAnswered) {
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.fillRect(canvas.width / 2 - 70, canvas.height - 68, 140, 42);
     ctx.fillStyle = '#000';
     ctx.font = 'bold 15px Arial';
@@ -427,7 +427,7 @@ function drawVictory() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   drawStars();
 
-  ctx.fillStyle = '#fbbf24';
+  ctx.fillStyle = '#AA85B1';
   ctx.font = 'bold 32px Arial';
   ctx.textAlign = 'center';
   ctx.fillText('🌟 MISSêO COMPLETA!', canvas.width / 2, canvas.height / 2 - 50);
@@ -437,7 +437,7 @@ function drawVictory() {
   ctx.font = '17px Arial';
   ctx.fillText(`+${reward} moedas  +${25 + currentMission * 2} XP`, canvas.width / 2, canvas.height / 2);
 
-  ctx.fillStyle = '#fbbf24';
+  ctx.fillStyle = '#AA85B1';
   ctx.fillRect(canvas.width / 2 - 70, canvas.height / 2 + 55, 140, 42);
   ctx.fillStyle = '#000';
   ctx.font = 'bold 15px Arial';
@@ -512,7 +512,7 @@ function handleClick(x, y) {
           questionAnswered = true;
           if (i === currentQuestion.correct) {
             streak++;
-            createParticles(canvas.width / 2, ay + 20, '#fbbf24', 20);
+            createParticles(canvas.width / 2, ay + 20, '#AA85B1', 20);
           } else {
             streak = 0;
           }

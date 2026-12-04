@@ -11,7 +11,7 @@ let level = 1;
 const TOPICS = [
   { id: 0, name: 'Notas e Claves', color: '#dc2626', icon: '🎵', unlockLevel: 1, lessons: 50 },
   { id: 1, name: 'Ritmo e Tempo', color: '#ea580c', icon: '🥁', unlockLevel: 5, lessons: 50 },
-  { id: 2, name: 'Escalas', color: '#f59e0b', icon: '🎹', unlockLevel: 10, lessons: 50 },
+  { id: 2, name: 'Escalas', color: '#6C67BD', icon: '🎹', unlockLevel: 10, lessons: 50 },
   { id: 3, name: 'Acordes', color: '#84cc16', icon: '🎸', unlockLevel: 15, lessons: 50 },
   { id: 4, name: 'Intervalos', color: '#22c55e', icon: '📊', unlockLevel: 20, lessons: 50 },
   { id: 5, name: 'Harmonia', color: '#14b8a6', icon: '🎼', unlockLevel: 30, lessons: 50 },

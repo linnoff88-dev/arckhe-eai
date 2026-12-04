@@ -113,7 +113,7 @@
             ]
         },
         {
-            name: 'Familia', nameEn: 'Family', emoji: '👨‍👩‍👧‍👦', color: '#f59e0b',
+            name: 'Familia', nameEn: 'Family', emoji: '👨‍👩‍👧‍👦', color: '#6C67BD',
             words: [
                 { en: 'mom', pt: 'mamae', emoji: '👩' },
                 { en: 'dad', pt: 'papai', emoji: '👨' },
@@ -219,7 +219,7 @@
                 vx: (Math.random() - 0.5) * 12,
                 vy: (Math.random() - 1) * 10 - 3,
                 size: Math.random() * 8 + 4,
-                color: ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'][Math.floor(Math.random() * 6)],
+                color: ['#6C67BD', '#ef4444', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'][Math.floor(Math.random() * 6)],
                 rotation: Math.random() * 360,
                 rotSpeed: (Math.random() - 0.5) * 15,
                 life: 1
@@ -321,7 +321,7 @@
         ctx.fillStyle = 'rgba(0,0,0,0.3)';
         drawRoundedRect(W - 160 * scale, 10, 150 * scale, 40 * scale, 12, 'rgba(0,0,0,0.4)');
         drawEmoji('⭐', W - 135 * scale, 30 * scale, starSize);
-        drawText(`${totalStars}`, W - 100 * scale, 30 * scale, 20 * scale, '#fbbf24', 'left');
+        drawText(`${totalStars}`, W - 100 * scale, 30 * scale, 20 * scale, '#AA85B1', 'left');
 
         // Score
         drawRoundedRect(10, 10, 150 * scale, 40 * scale, 12, 'rgba(0,0,0,0.4)');
@@ -369,7 +369,7 @@
         // Title
         const titleY = H * 0.15;
         drawEmoji('🇬🇧', W / 2, titleY, 70 * scale);
-        drawText('English Kids', W / 2, titleY + 60 * scale, 48 * scale, '#f59e0b');
+        drawText('English Kids', W / 2, titleY + 60 * scale, 48 * scale, '#6C67BD');
         drawText('Aprenda ingles brincando!', W / 2, titleY + 100 * scale, 22 * scale, 'rgba(255,255,255,0.7)');
 
         // Floating emojis decoration
@@ -426,7 +426,7 @@
         buttons = [];
         drawBackground();
 
-        drawText('Escolha uma categoria:', W / 2, 50 * scale, 28 * scale, '#f59e0b');
+        drawText('Escolha uma categoria:', W / 2, 50 * scale, 28 * scale, '#6C67BD');
 
         const cols = W > 600 ? 3 : 2;
         const btnW = Math.min(200 * scale, (W - 40) / cols - 20);
@@ -457,7 +457,7 @@
         const allBtn = {
             x: W / 2 - allBtnW / 2, y: Math.min(allY, H - 120 * scale),
             w: allBtnW, h: allBtnH,
-            r: 16, color: '#f59e0b', darkColor: '#d97706',
+            r: 16, color: '#6C67BD', darkColor: '#d97706',
             emoji: '🌟', label: 'Todas as categorias!', fontSize: Math.round(18 * scale),
             action: 'categoryAll'
         };
@@ -473,7 +473,7 @@
         drawBackground();
 
         const catName = selectedCategory ? selectedCategory.name : 'Todas';
-        drawText(`Categoria: ${catName}`, W / 2, 50 * scale, 26 * scale, '#f59e0b');
+        drawText(`Categoria: ${catName}`, W / 2, 50 * scale, 26 * scale, '#6C67BD');
         drawText('Escolha o modo de jogo:', W / 2, 90 * scale, 22 * scale, 'rgba(255,255,255,0.7)');
 
         const btnW = 280 * scale;
@@ -554,7 +554,7 @@
         const progY = 55 * scale;
         drawRoundedRect(progX, progY, progW, progH, 6, 'rgba(255,255,255,0.1)');
         const fill = (questionIndex / quizWords.length) * progW;
-        if (fill > 0) drawRoundedRect(progX, progY, fill, progH, 6, '#f59e0b');
+        if (fill > 0) drawRoundedRect(progX, progY, fill, progH, 6, '#6C67BD');
         drawText(`${questionIndex + 1}/${quizWords.length}`, W / 2, progY + progH + 18 * scale, 16 * scale, 'rgba(255,255,255,0.5)');
 
         if (!currentQuestion) return;
@@ -606,7 +606,7 @@
 
         // Streak indicator
         if (streak >= 2) {
-            drawText(`Sequencia: ${streak} 🔥`, W / 2, H - 20 * scale, 18 * scale, '#f59e0b');
+            drawText(`Sequencia: ${streak} 🔥`, W / 2, H - 20 * scale, 18 * scale, '#6C67BD');
         }
     }
 
@@ -666,7 +666,7 @@
         drawBackground();
         drawStarsBar();
 
-        drawText('Jogo da Memoria', W / 2, 50 * scale, 26 * scale, '#f59e0b');
+        drawText('Jogo da Memoria', W / 2, 50 * scale, 26 * scale, '#6C67BD');
         drawText(`Pares: ${memoryPairs}/${memoryCards.length / 2}  |  Jogadas: ${memoryMoves}`, W / 2, 80 * scale, 16 * scale, 'rgba(255,255,255,0.6)');
 
         const totalCards = memoryCards.length;
@@ -783,19 +783,19 @@
 
         const cy = H * 0.15;
         drawEmoji('🏆', W / 2, cy, 70 * scale);
-        drawText('Parabens!', W / 2, cy + 60 * scale, 40 * scale, '#f59e0b');
+        drawText('Parabens!', W / 2, cy + 60 * scale, 40 * scale, '#6C67BD');
         drawText('Voce terminou!', W / 2, cy + 100 * scale, 24 * scale, 'rgba(255,255,255,0.7)');
 
         // Score display
-        drawRoundedRect(W / 2 - 130 * scale, H * 0.4, 260 * scale, 100 * scale, 20, 'rgba(245,158,11,0.15)', '#f59e0b', 2);
+        drawRoundedRect(W / 2 - 130 * scale, H * 0.4, 260 * scale, 100 * scale, 20, 'rgba(245,158,11,0.15)', '#6C67BD', 2);
         drawText('Pontuacao', W / 2, H * 0.4 + 25 * scale, 20 * scale, 'rgba(255,255,255,0.7)');
-        drawText(`${score}`, W / 2, H * 0.4 + 60 * scale, 36 * scale, '#f59e0b');
+        drawText(`${score}`, W / 2, H * 0.4 + 60 * scale, 36 * scale, '#6C67BD');
         drawEmoji('⭐', W / 2 + 60 * scale, H * 0.4 + 60 * scale, 28 * scale);
 
         // Stars earned
         const starsEarned = gameMode === 'quiz' ? quizWords.length : memoryCards.length / 2;
         const earned = gameMode === 'quiz' ? Math.min(totalStars, starsEarned) : memoryPairs;
-        drawText(`Estrelas ganhas: ${earned}`, W / 2, H * 0.6, 22 * scale, '#fbbf24');
+        drawText(`Estrelas ganhas: ${earned}`, W / 2, H * 0.6, 22 * scale, '#AA85B1');
 
         // Buttons
         const btnW = 220 * scale;

@@ -38,8 +38,8 @@ class SlitherGame {
       blue: { colors: ['#3b82f6', '#2563eb', '#1d4ed8'], name: 'Azul', unlocked: true },
       red: { colors: ['#ef4444', '#dc2626', '#b91c1c'], name: 'Vermelho', unlocked: true },
       purple: { colors: ['#a855f7', '#9333ea', '#7e22ce'], name: 'Roxo', cost: 50 },
-      gold: { colors: ['#fbbf24', '#f59e0b', '#d97706'], name: 'Dourado', cost: 100 },
-      rainbow: { colors: ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'], name: 'Arco-íris', cost: 200 },
+      gold: { colors: ['#AA85B1', '#6C67BD', '#d97706'], name: 'Dourado', cost: 100 },
+      rainbow: { colors: ['#ef4444', '#6C67BD', '#22c55e', '#3b82f6', '#a855f7'], name: 'Arco-íris', cost: 200 },
       neon: { colors: ['#00ff00', '#00ffff', '#ff00ff'], name: 'Neon', cost: 150 },
       fire: { colors: ['#ff4500', '#ff6600', '#ff8800'], name: 'Fogo', cost: 120 },
     };
@@ -274,7 +274,7 @@ class SlitherGame {
       y = Math.random() * this.worldSize;
     }
 
-    const colors = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444', '#a855f7', '#ec4899', '#06b6d4'];
+    const colors = ['#22c55e', '#3b82f6', '#6C67BD', '#ef4444', '#a855f7', '#ec4899', '#06b6d4'];
     const orb = {
       x: x,
       y: y,
@@ -686,7 +686,7 @@ class SlitherGame {
     ctx.fillText('JOGAR', cx, cy + 20);
 
     // High Score
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = '18px Arial';
     ctx.fillText(`Recorde: ${this.highScore}`, cx, cy + 60);
 
@@ -705,7 +705,7 @@ class SlitherGame {
 
       // Borda de seleçêo
       if (key === this.playerSkin) {
-        ctx.strokeStyle = '#fbbf24';
+        ctx.strokeStyle = '#AA85B1';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(sx, sy, 30, 0, Math.PI * 2);
@@ -732,7 +732,7 @@ class SlitherGame {
         ctx.fillText('🔒', sx, sy + 7);
 
         ctx.font = '10px Arial';
-        ctx.fillStyle = '#fbbf24';
+        ctx.fillStyle = '#AA85B1';
         ctx.fillText(`${skin.cost}🪙`, sx, sy + 22);
       }
     });
@@ -970,7 +970,7 @@ class SlitherGame {
     ctx.fillText(`Score: ${this.score}`, cx, cy - 40);
 
     if (this.score >= this.highScore) {
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = '#AA85B1';
       ctx.font = '18px Arial';
       ctx.fillText('🏆 NOVO RECORDE!', cx, cy - 10);
     }
@@ -980,7 +980,7 @@ class SlitherGame {
       ctx.fillStyle = '#22c55e';
       ctx.font = '18px Arial';
       ctx.fillText(`+${this.rewards.xp} XP`, cx - 50, cy + 30);
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = '#AA85B1';
       ctx.fillText(`+${this.rewards.coins} 🪙`, cx + 50, cy + 30);
     }
 

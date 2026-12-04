@@ -89,7 +89,7 @@ let bgStars = [];
 let menuBounce = 0;
 
 const difficultyNames = ['Fácil', 'Médio', 'Difícil'];
-const difficultyColors = ['#4ade80', '#fbbf24', '#f87171'];
+const difficultyColors = ['#4ade80', '#AA85B1', '#f87171'];
 const encouragements = [
     'Muito bem!', 'Incrível!', 'Parabéns!', 'Excelente!',
     'Fantástico!', 'Boa!', 'Arrasou!', 'Que legal!',
@@ -147,7 +147,7 @@ function spawnConfetti(x, y, count = 30) {
             vy: Math.sin(angle) * speed - 3,
             life: 1,
             decay: Math.random() * 0.015 + 0.008,
-            color: ['#f472b6', '#60a5fa', '#4ade80', '#fbbf24', '#a78bfa', '#fb923c'][Math.floor(Math.random() * 6)],
+            color: ['#f472b6', '#60a5fa', '#4ade80', '#AA85B1', '#a78bfa', '#fb923c'][Math.floor(Math.random() * 6)],
             size: Math.random() * 6 + 3,
             rotation: Math.random() * Math.PI * 2,
             rotSpeed: (Math.random() - 0.5) * 0.2
@@ -164,7 +164,7 @@ function spawnStarBurst(x, y) {
             vy: Math.sin(angle) * 3,
             life: 1,
             decay: 0.02,
-            color: '#fbbf24',
+            color: '#AA85B1',
             size: 4,
             isStar: true,
             rotation: 0,
@@ -241,7 +241,7 @@ const COLORS = [
     { name: 'vermelho', hex: '#ef4444', emoji: '\u{1F534}' },
     { name: 'azul', hex: '#3b82f6', emoji: '\u{1F535}' },
     { name: 'verde', hex: '#22c55e', emoji: '\u{1F7E2}' },
-    { name: 'amarelo', hex: '#eab308', emoji: '\u{1F7E1}' },
+    { name: 'amarelo', hex: '#6c67bd', emoji: '\u{1F7E1}' },
     { name: 'roxo', hex: '#a855f7', emoji: '\u{1F7E3}' },
     { name: 'laranja', hex: '#f97316', emoji: '\u{1F7E0}' }
 ];
@@ -638,7 +638,7 @@ function selectAnswer(index) {
             stars++;
             sfxStar();
             spawnStarBurst(W / 2, H * 0.15);
-            addFloatingText('\u2B50 +1', W / 2, H * 0.15, '#fbbf24', 36);
+            addFloatingText('\u2B50 +1', W / 2, H * 0.15, '#AA85B1', 36);
         }
         sfxCorrect();
         const msg = encouragements[Math.floor(Math.random() * encouragements.length)];
@@ -759,7 +759,7 @@ function drawHUD() {
 
     // Stars
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = `bold ${22 * scale}px 'Segoe UI', sans-serif`;
     ctx.fillText(`\u2B50 ${stars}`, W - 20 * scale, barH / 2);
 
@@ -938,7 +938,7 @@ function drawGameOver() {
     // Title
     const perfect = score >= totalRounds * 10 * (difficulty + 1);
     ctx.font = `bold ${36 * scale}px 'Segoe UI', sans-serif`;
-    ctx.fillStyle = perfect ? '#fbbf24' : '#f472b6';
+    ctx.fillStyle = perfect ? '#AA85B1' : '#f472b6';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(perfect ? '\u{1F3C6} Perfeito!' : '\u{1F389} Parabéns!', W / 2, py + 55 * scale);
@@ -963,7 +963,7 @@ function drawGameOver() {
     for (let i = 0; i < maxStars; i++) {
         const sx = starsStartX + i * starGap;
         if (i < earnedStars) {
-            drawStarShape(sx, starsY, starSize, '#fbbf24');
+            drawStarShape(sx, starsY, starSize, '#AA85B1');
         } else {
             drawStarShape(sx, starsY, starSize, 'rgba(255,255,255,0.15)');
         }

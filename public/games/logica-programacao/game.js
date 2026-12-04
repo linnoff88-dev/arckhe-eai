@@ -120,7 +120,7 @@
         [CMD.FORWARD]: { label: 'Avançar', icon: '\u25B6', color: '#22c55e', desc: 'Move o robô 1 casa para frente' },
         [CMD.LEFT]: { label: 'Girar Esq.', icon: '\u21BA', color: '#3b82f6', desc: 'Gira o robô 90° à esquerda' },
         [CMD.RIGHT]: { label: 'Girar Dir.', icon: '\u21BB', color: '#8b5cf6', desc: 'Gira o robô 90° à direita' },
-        [CMD.REPEAT]: { label: 'Repetir', icon: '\u21BB', color: '#f59e0b', desc: 'Repete comandos N vezes' },
+        [CMD.REPEAT]: { label: 'Repetir', icon: '\u21BB', color: '#6C67BD', desc: 'Repete comandos N vezes' },
         [CMD.IF_WALL]: { label: 'Se Parede', icon: '?', color: '#ef4444', desc: 'Executa se houver parede à frente' }
     };
 
@@ -666,7 +666,7 @@
                     ctx.fill();
 
                     drawStar(starCx, starCy, starR, 5, starR * 0.4);
-                    ctx.fillStyle = '#facc15';
+                    ctx.fillStyle = '#6c67bd';
                     ctx.fill();
                     ctx.strokeStyle = '#ca8a04';
                     ctx.lineWidth = 1.5;
@@ -774,7 +774,7 @@
 
         // Sub-mode indicator
         if (repeatSubMode && activeRepeatIdx >= 0) {
-            ctx.fillStyle = '#f59e0b';
+            ctx.fillStyle = '#6C67BD';
             ctx.font = 'bold 11px Segoe UI, sans-serif';
             ctx.textAlign = 'right';
             ctx.fillText('Adicionando ao Repetir #' + (activeRepeatIdx + 1) + ' (toque no bloco para sair)', px + pw - 8, py + 5);
@@ -959,7 +959,7 @@
             ctx.font = '16px Segoe UI, sans-serif';
             ctx.textAlign = 'right';
             for (let i = 0; i < 3; i++) {
-                ctx.fillStyle = i < stars ? '#facc15' : 'rgba(255,255,255,0.15)';
+                ctx.fillStyle = i < stars ? '#6c67bd' : 'rgba(255,255,255,0.15)';
                 ctx.fillText('\u2605', W - menuBtnW - 20 - i * 22, 22);
             }
         }
@@ -1040,7 +1040,7 @@
             // Stars
             if (levelScores[i] > 0) {
                 for (let s = 0; s < 3; s++) {
-                    ctx.fillStyle = s < levelScores[i] ? '#facc15' : 'rgba(255,255,255,0.15)';
+                    ctx.fillStyle = s < levelScores[i] ? '#6c67bd' : 'rgba(255,255,255,0.15)';
                     ctx.font = '14px Segoe UI, sans-serif';
                     ctx.fillText('\u2605', bx + btnW / 2 - 18 + s * 18, by + 67);
                 }
@@ -1090,7 +1090,7 @@
             const sx = W / 2 - 45 + i * 45;
             const sy = by + 95;
             const size = 20 + (i < stars ? Math.sin(starPulse * 2 + i) * 3 : 0);
-            ctx.fillStyle = i < stars ? '#facc15' : 'rgba(255,255,255,0.15)';
+            ctx.fillStyle = i < stars ? '#6c67bd' : 'rgba(255,255,255,0.15)';
             drawStar(sx, sy, size, 5, size * 0.4);
             ctx.fill();
         }
@@ -1127,7 +1127,7 @@
             buttons.push({ x: W / 2 + 10, y: by + boxH - 60, w: btnW, h: btnH, action: 'next' });
         } else {
             roundRect(W / 2 + 10, by + boxH - 60, btnW, btnH, 6);
-            ctx.fillStyle = '#f59e0b';
+            ctx.fillStyle = '#6C67BD';
             ctx.fill();
             ctx.fillStyle = '#fff';
             ctx.fillText('Menu', W / 2 + 10 + btnW / 2, by + boxH - 40);
@@ -1193,11 +1193,11 @@
         roundRect(bx, by, boxW, boxH, 12);
         ctx.fillStyle = '#1a1a2e';
         ctx.fill();
-        ctx.strokeStyle = '#f59e0b';
+        ctx.strokeStyle = '#6C67BD';
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = '#6C67BD';
         ctx.font = 'bold 18px Segoe UI, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1217,7 +1217,7 @@
             const ny = by + 65 + row * (nbtnH + 10);
 
             roundRect(nx, ny, nbtnW, nbtnH, 6);
-            ctx.fillStyle = '#f59e0b';
+            ctx.fillStyle = '#6C67BD';
             ctx.globalAlpha = 0.8;
             ctx.fill();
             ctx.globalAlpha = 1;
@@ -1347,7 +1347,7 @@
                         spawnParticles(
                             ox + goal.x * cs + cs / 2,
                             oy + goal.y * cs + cs / 2,
-                            '#facc15', 30, 5
+                            '#6c67bd', 30, 5
                         );
                         spawnParticles(
                             ox + goal.x * cs + cs / 2,

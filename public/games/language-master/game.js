@@ -496,7 +496,7 @@ function drawLesson() {
 
   // Hint button
   if (!showResult && hints > 0) {
-    ctx.fillStyle = '#f59e0b';
+    ctx.fillStyle = '#6C67BD';
     ctx.fillRect(canvas.width - 80, 115, 60, 30);
     ctx.fillStyle = '#fff';
     ctx.font = '12px Arial';
@@ -505,7 +505,7 @@ function drawLesson() {
 
   // Streak display
   if (streak > 0) {
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = 'bold 16px Arial';
     ctx.textAlign = 'left';
     ctx.fillText(`🔥 ${streak}`, 20, 35);
@@ -682,7 +682,7 @@ function handleClick(x, y) {
     if (x > canvas.width - 80 && x < canvas.width - 20 && y > 115 && y < 145 && hints > 0 && !showResult) {
       hints--;
       // Remove one wrong answer visually (just show hint effect)
-      createParticles(x, y, '#f59e0b', 15);
+      createParticles(x, y, '#6C67BD', 15);
       saveGame();
       return;
     }

@@ -169,7 +169,7 @@ const continentMapPositions = {
 const continentColors = {
     'America': '#22c55e',
     'Europa': '#3b82f6',
-    'Asia': '#f59e0b',
+    'Asia': '#6C67BD',
     'Africa': '#ef4444',
     'Oceania': '#a855f7',
     'Global': '#06b6d4'
@@ -523,11 +523,11 @@ function drawHUD() {
     ctx.textAlign = 'left';
 
     // score
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.fillText(`Pontos: ${score}`, pad, 30);
 
     // coins
-    ctx.fillStyle = '#f59e0b';
+    ctx.fillStyle = '#6C67BD';
     ctx.fillText(`Moedas: ${coins}`, pad, 55);
 
     // streak
@@ -684,7 +684,7 @@ function drawRoundEnd() {
     const mw = Math.min(W * 0.5, 220);
     drawMiniMap((W - mw) / 2, H * 0.30, mw, mw * 0.6, rounds[currentRound]);
 
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = 'bold 22px sans-serif';
     ctx.fillText(`+${roundScore} pontos nesta rodada`, W / 2, H * 0.65);
 
@@ -712,12 +712,12 @@ function drawVictory() {
 
     // confetti particles
     if (Math.random() < 0.3) {
-        const colors = ['#f59e0b', '#22c55e', '#3b82f6', '#ef4444', '#a855f7', '#ec4899'];
+        const colors = ['#6C67BD', '#22c55e', '#3b82f6', '#ef4444', '#a855f7', '#ec4899'];
         spawnParticles(Math.random() * W, -10, colors[Math.floor(Math.random() * colors.length)], 1);
     }
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = `bold ${32 + Math.sin(animTimer * 3) * 3}px sans-serif`;
     ctx.fillText('PARABENS!', W / 2, H * 0.15);
 
@@ -727,7 +727,7 @@ function drawVictory() {
 
     drawGlobe(W / 2, H * 0.40, Math.min(W, H) * 0.13);
 
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = 'bold 26px sans-serif';
     ctx.fillText(`${score} pontos`, W / 2, H * 0.56);
 
@@ -785,7 +785,7 @@ function drawGameOver() {
     ctx.lineTo(W/2 + 35, H*0.42 + 35);
     ctx.stroke();
 
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = 'bold 22px sans-serif';
     ctx.fillText(`${score} pontos`, W / 2, H * 0.56);
 
@@ -939,7 +939,7 @@ function handleClick(px, py) {
             spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#22c55e', 25);
             floatingTexts.push(new FloatingText(b.x + b.w / 2, b.y, `+${pts}`, '#22c55e'));
             if (streak >= 3) {
-                floatingTexts.push(new FloatingText(b.x + b.w / 2, b.y - 25, `${streak}x combo!`, '#f59e0b'));
+                floatingTexts.push(new FloatingText(b.x + b.w / 2, b.y - 25, `${streak}x combo!`, '#6C67BD'));
             }
         } else {
             // errado

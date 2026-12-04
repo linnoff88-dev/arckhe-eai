@@ -26,10 +26,10 @@
         secondaryColor: "#3b82f6",
         mixedColor: null,
         palette: [
-            "#ef4444", "#f97316", "#eab308", "#22c55e",
+            "#ef4444", "#f97316", "#6c67bd", "#22c55e",
             "#3b82f6", "#8b5cf6", "#ec4899", "#ffffff",
-            "#000000", "#6b7280", "#92400e", "#06b6d4",
-            "#f43f5e", "#a3e635", "#fbbf24", "#7c3aed"
+            "#000000", "#6b7280", "#6C67BD", "#06b6d4",
+            "#f43f5e", "#a3e635", "#AA85B1", "#7c3aed"
         ],
         brushSizes: [4, 8, 16, 28],
         brushSizeIndex: 1,
@@ -66,7 +66,7 @@
             title: "Cores Primarias",
             desc: "Use apenas as 3 cores primarias (vermelho, amarelo e azul) para pintar livremente.",
             icon: "🔴🟡🔵",
-            allowedColors: ["#ef4444", "#eab308", "#3b82f6"],
+            allowedColors: ["#ef4444", "#6c67bd", "#3b82f6"],
             time: 90,
             goal: "strokes",
             goalValue: 15,
@@ -83,8 +83,8 @@
             goalValue: 3,
             concept: "Cores secundarias surgem da mistura de duas primarias.",
             mixTargets: [
-                { c1: "#ef4444", c2: "#eab308", result: "laranja" },
-                { c1: "#eab308", c2: "#3b82f6", result: "verde" },
+                { c1: "#ef4444", c2: "#6c67bd", result: "laranja" },
+                { c1: "#6c67bd", c2: "#3b82f6", result: "verde" },
                 { c1: "#ef4444", c2: "#3b82f6", result: "roxo" }
             ]
         },
@@ -140,7 +140,7 @@
             title: "Tons Quentes",
             desc: "Pinte usando apenas cores quentes: vermelho, laranja e amarelo.",
             icon: "🔥",
-            allowedColors: ["#ef4444", "#f97316", "#eab308", "#f43f5e", "#fbbf24"],
+            allowedColors: ["#ef4444", "#f97316", "#6c67bd", "#f43f5e", "#AA85B1"],
             time: 90,
             goal: "strokes",
             goalValue: 20,
@@ -326,7 +326,7 @@
 
         // Palette icon animation
         const iconSize = 30;
-        const colors = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6"];
+        const colors = ["#ef4444", "#f97316", "#6c67bd", "#22c55e", "#3b82f6", "#8b5cf6"];
         for (let i = 0; i < colors.length; i++) {
             const angle = (STATE.animTime * 0.5 + i * 60) * Math.PI / 180;
             const ix = cx + Math.cos(angle) * 50;
@@ -354,7 +354,7 @@
         // Stars count
         const totalStars = STATE.challengeStars.reduce((a, b) => a + b, 0);
         if (totalStars > 0) {
-            ctx.fillStyle = "#fbbf24";
+            ctx.fillStyle = "#AA85B1";
             ctx.font = "16px 'Segoe UI', sans-serif";
             ctx.fillText(`Total de estrelas: ${"★".repeat(Math.min(totalStars, 30))} (${totalStars}/30)`, cx, cy + 230);
         }
@@ -413,7 +413,7 @@
 
             // Stars
             const stars = STATE.challengeStars[i];
-            ctx.fillStyle = "#fbbf24";
+            ctx.fillStyle = "#AA85B1";
             ctx.font = "14px 'Segoe UI', sans-serif";
             ctx.textAlign = "right";
             ctx.fillText(stars > 0 ? "★".repeat(stars) + "☆".repeat(3 - stars) : "☆☆☆", x + cardW - 10, y + 25);
@@ -616,7 +616,7 @@
                 ctx.lineWidth = 3;
                 ctx.stroke();
             } else if (STATE.palette[i] === STATE.secondaryColor) {
-                ctx.strokeStyle = "#fbbf24";
+                ctx.strokeStyle = "#AA85B1";
                 ctx.lineWidth = 3;
                 ctx.stroke();
             }
@@ -922,7 +922,7 @@
         drawRoundRect(W - 110, 60, 100, 32, 6);
         ctx.fill();
         const timeLeft = Math.max(0, Math.ceil(STATE.challengeTimer));
-        const timeColor = timeLeft < 15 ? "#ef4444" : timeLeft < 30 ? "#fbbf24" : "#22c55e";
+        const timeColor = timeLeft < 15 ? "#ef4444" : timeLeft < 30 ? "#AA85B1" : "#22c55e";
         ctx.fillStyle = timeColor;
         ctx.font = "bold 16px 'Segoe UI', sans-serif";
         ctx.textAlign = "center";
@@ -1036,7 +1036,7 @@
         const starSize = 36;
         for (let i = 0; i < 3; i++) {
             ctx.font = `${starSize}px 'Segoe UI', sans-serif`;
-            ctx.fillStyle = i < STATE.resultStars ? "#fbbf24" : "rgba(255,255,255,0.15)";
+            ctx.fillStyle = i < STATE.resultStars ? "#AA85B1" : "rgba(255,255,255,0.15)";
             ctx.fillText(i < STATE.resultStars ? "★" : "☆", cx - 50 + i * 50, cy - 10);
         }
 

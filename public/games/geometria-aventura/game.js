@@ -244,7 +244,7 @@
         pool.push({
             question: 'Qual e o nome desta forma geometrica?',
             draw: function (cx, cy, sz) {
-                ctx.strokeStyle = '#38bdf8';
+                ctx.strokeStyle = '#697B93';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
                 ctx.moveTo(cx, cy - sz);
@@ -362,7 +362,7 @@
             question: 'Que tipo de angulo e este?',
             draw: function (cx, cy, sz) {
                 const len = sz * 1.0;
-                ctx.strokeStyle = '#facc15';
+                ctx.strokeStyle = '#6c67bd';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
                 ctx.moveTo(cx + len * 0.5, cy + len * 0.3);
@@ -371,9 +371,9 @@
                 ctx.stroke();
                 ctx.beginPath();
                 ctx.arc(cx, cy, 22 * scale, -Math.PI + 0.3, 0.54);
-                ctx.strokeStyle = '#facc15';
+                ctx.strokeStyle = '#6c67bd';
                 ctx.stroke();
-                drawLabel('120\u00b0', cx + 5 * scale, cy - 28 * scale, '#facc15', 16 * scale);
+                drawLabel('120\u00b0', cx + 5 * scale, cy - 28 * scale, '#6c67bd', 16 * scale);
             },
             options: ['Agudo', 'Reto', 'Obtuso', 'Raso'],
             correct: 2
@@ -409,7 +409,7 @@
             draw: function (cx, cy, sz) {
                 const w = sz * 1.6, h = sz * 1.0;
                 const x0 = cx - w / 2, y0 = cy - h / 2;
-                ctx.strokeStyle = '#38bdf8';
+                ctx.strokeStyle = '#697B93';
                 ctx.lineWidth = 3;
                 ctx.strokeRect(x0, y0, w, h);
                 ctx.fillStyle = 'rgba(56,189,248,0.1)';
@@ -574,7 +574,7 @@
             draw: function (cx, cy, sz) {
                 const w = sz * 1.3, h = sz * 1.0;
                 const x0 = cx - w / 2, y0 = cy - h / 2;
-                ctx.strokeStyle = '#38bdf8';
+                ctx.strokeStyle = '#697B93';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
                 ctx.moveTo(x0, y0 + h);
@@ -693,7 +693,7 @@
                 // Two identical triangles
                 [-1, 1].forEach((dir, idx) => {
                     const ox = cx + dir * sz * 0.6;
-                    ctx.strokeStyle = idx === 0 ? '#38bdf8' : '#4ade80';
+                    ctx.strokeStyle = idx === 0 ? '#697B93' : '#4ade80';
                     ctx.lineWidth = 2;
                     ctx.beginPath();
                     ctx.moveTo(ox - s * 0.5, cy + s * 0.4);
@@ -722,7 +722,7 @@
             draw: function (cx, cy, sz) {
                 const w = sz * 1.5, h = sz * 0.65;
                 const x0 = cx - w / 2, y0 = cy - h / 2;
-                ctx.strokeStyle = '#facc15';
+                ctx.strokeStyle = '#6c67bd';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
                 ctx.moveTo(x0, y0 + h);
@@ -754,7 +754,7 @@
             draw: function (cx, cy, sz) {
                 const w = sz * 1.4, h = sz * 0.8;
                 const x0 = cx - w / 2, y0 = cy - h / 2;
-                ctx.strokeStyle = '#38bdf8';
+                ctx.strokeStyle = '#697B93';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
                 ctx.moveTo(x0, y0 + h);
@@ -855,11 +855,11 @@
                 // Scale for display
                 const pax = cx - sz * 0.4, pay = cy + sz * 0.2;
                 const pbx = cx + sz * 0.3, pby = cy - sz * 0.4;
-                ctx.fillStyle = '#38bdf8';
+                ctx.fillStyle = '#697B93';
                 ctx.beginPath();
                 ctx.arc(pax, pay, 6, 0, Math.PI * 2);
                 ctx.fill();
-                drawLabel('A(1,2)', pax - 5 * scale, pay + 18 * scale, '#38bdf8', 12 * scale);
+                drawLabel('A(1,2)', pax - 5 * scale, pay + 18 * scale, '#697B93', 12 * scale);
                 ctx.fillStyle = '#f472b6';
                 ctx.beginPath();
                 ctx.arc(pbx, pby, 6, 0, Math.PI * 2);
@@ -913,11 +913,11 @@
                 ctx.setLineDash([]);
                 // Midpoint marker
                 const mx = (pax + pbx) / 2, my = (pay + pby) / 2;
-                ctx.fillStyle = '#facc15';
+                ctx.fillStyle = '#6c67bd';
                 ctx.beginPath();
                 ctx.arc(mx, my, 5, 0, Math.PI * 2);
                 ctx.fill();
-                drawLabel('M = ?', mx, my - 14 * scale, '#facc15', 13 * scale);
+                drawLabel('M = ?', mx, my - 14 * scale, '#6c67bd', 13 * scale);
             },
             options: ['(5, 7)', '(6, 7)', '(4, 6)', '(5, 8)'],
             correct: 0
@@ -970,11 +970,11 @@
                 ctx.stroke();
                 const pax = cx - sz * 0.35, pay = cy + sz * 0.22;
                 const pbx = cx + sz * 0.15, pby = cy - sz * 0.12;
-                ctx.fillStyle = '#38bdf8';
+                ctx.fillStyle = '#697B93';
                 ctx.beginPath();
                 ctx.arc(pax, pay, 5, 0, Math.PI * 2);
                 ctx.fill();
-                drawLabel('(1,2)', pax - 5 * scale, pay + 16 * scale, '#38bdf8', 11 * scale);
+                drawLabel('(1,2)', pax - 5 * scale, pay + 16 * scale, '#697B93', 11 * scale);
                 ctx.fillStyle = '#f472b6';
                 ctx.beginPath();
                 ctx.arc(pbx, pby, 5, 0, Math.PI * 2);
@@ -996,7 +996,7 @@
         '8\u00ba Ano - Pitagoras e Semelhanca',
         '9\u00ba Ano - Trigonometria e Geometria Analitica'
     ];
-    const levelColors = ['#38bdf8', '#4ade80', '#a78bfa', '#f472b6'];
+    const levelColors = ['#697B93', '#4ade80', '#a78bfa', '#f472b6'];
 
     function startLevel(level) {
         currentLevel = level;
@@ -1138,7 +1138,7 @@
 
         // Score
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#facc15';
+        ctx.fillStyle = '#6c67bd';
         ctx.fillText(`Pontos: ${score}`, W / 2, yy);
 
         // Lives
@@ -1195,7 +1195,7 @@
         const shapeSz = 25 * scale;
 
         // Triangle
-        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeStyle = '#697B93';
         ctx.lineWidth = 2;
         const tx = W / 2 - shapeSpacing * 1.5;
         ctx.save();
@@ -1411,7 +1411,7 @@
             ctx.fillText(msgs[Math.floor(Math.random() * msgs.length)], W / 2, fbY);
             if (streak >= 3) {
                 ctx.font = `${14 * scale}px 'Segoe UI', sans-serif`;
-                ctx.fillStyle = '#facc15';
+                ctx.fillStyle = '#6c67bd';
                 ctx.fillText(`Sequencia de ${streak}! Bonus de pontos!`, W / 2, fbY + 24 * scale);
             }
         } else {
@@ -1456,7 +1456,7 @@
         ctx.font = `${20 * scale}px 'Segoe UI', sans-serif`;
         ctx.fillText(`${levelNames[currentLevel]}`, W / 2, H * 0.34);
 
-        ctx.fillStyle = '#facc15';
+        ctx.fillStyle = '#6c67bd';
         ctx.font = `bold ${24 * scale}px 'Segoe UI', sans-serif`;
         ctx.fillText(`Pontuacao: ${score}`, W / 2, H * 0.44);
 
@@ -1519,7 +1519,7 @@
         ctx.font = `${18 * scale}px 'Segoe UI', sans-serif`;
         ctx.fillText('Voce perdeu todas as vidas.', W / 2, H * 0.34);
 
-        ctx.fillStyle = '#facc15';
+        ctx.fillStyle = '#6c67bd';
         ctx.font = `bold ${28 * scale}px 'Segoe UI', sans-serif`;
         ctx.fillText(`Pontuacao Final: ${score}`, W / 2, H * 0.45);
 
@@ -1559,7 +1559,7 @@
 
         // Confetti particles
         if (Math.random() < 0.3) {
-            const colors = ['#facc15', '#22c55e', '#38bdf8', '#f472b6', '#a78bfa', '#fb923c'];
+            const colors = ['#6c67bd', '#22c55e', '#697B93', '#f472b6', '#a78bfa', '#fb923c'];
             spawnParticles(
                 Math.random() * W,
                 -10,
@@ -1571,7 +1571,7 @@
         ctx.save();
         ctx.textAlign = 'center';
 
-        ctx.fillStyle = '#facc15';
+        ctx.fillStyle = '#6c67bd';
         ctx.font = `bold ${42 * scale}px 'Segoe UI', sans-serif`;
         ctx.fillText('\ud83c\udfc6 Parabens!', W / 2, H * 0.2);
 
@@ -1579,7 +1579,7 @@
         ctx.font = `${22 * scale}px 'Segoe UI', sans-serif`;
         ctx.fillText('Voce completou todos os niveis!', W / 2, H * 0.3);
 
-        ctx.fillStyle = '#facc15';
+        ctx.fillStyle = '#6c67bd';
         ctx.font = `bold ${32 * scale}px 'Segoe UI', sans-serif`;
         ctx.fillText(`Pontuacao Final: ${score}`, W / 2, H * 0.42);
 

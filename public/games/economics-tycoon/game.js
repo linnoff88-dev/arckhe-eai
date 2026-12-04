@@ -390,7 +390,7 @@ function drawLesson() {
   ctx.fillText(`${sector.icon} Liçêo ${currentLesson + 1}`, canvas.width / 2, 30);
 
   if (streak > 0) {
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = 'bold 14px Arial';
     ctx.textAlign = 'left';
     ctx.fillText(`🔥 ${streak}`, 12, 30);

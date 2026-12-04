@@ -406,7 +406,7 @@ function drawChallenge() {
 
   // Streak
   if (streak > 0) {
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = 'bold 14px Arial';
     ctx.textAlign = 'left';
     ctx.fillText(`🔥 ${streak}`, 15, 32);

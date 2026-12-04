@@ -543,7 +543,7 @@
                 if (option.category === 'necessidades') monthExpenses.necessidades += cost;
                 else monthExpenses.desejos += cost;
                 sfxBad();
-                addFloatingText(W / 2, H / 2, 'Usou poupanca!', '#f59e0b');
+                addFloatingText(W / 2, H / 2, 'Usou poupanca!', '#6C67BD');
             } else {
                 addFloatingText(W / 2, H / 2, 'Sem dinheiro!', '#ef4444');
                 sfxBad();
@@ -583,7 +583,7 @@
                 poupanca -= fromPoupanca;
                 totalGastos += cost;
                 sfxBad();
-                addFloatingText(W / 2, H / 3, 'Poupanca usada!', '#f59e0b');
+                addFloatingText(W / 2, H / 3, 'Poupanca usada!', '#6C67BD');
             } else {
                 saldo = Math.max(0, saldo - cost);
                 totalGastos += cost;
@@ -670,7 +670,7 @@
         if (s >= 90) return { label: 'A+', color: '#10b981', desc: 'Genio Financeiro!' };
         if (s >= 75) return { label: 'A', color: '#22c55e', desc: 'Otimo planejador!' };
         if (s >= 60) return { label: 'B', color: '#3b82f6', desc: 'Bom gerenciamento!' };
-        if (s >= 45) return { label: 'C', color: '#f59e0b', desc: 'Pode melhorar!' };
+        if (s >= 45) return { label: 'C', color: '#6C67BD', desc: 'Pode melhorar!' };
         if (s >= 30) return { label: 'D', color: '#f97316', desc: 'Cuidado com os gastos!' };
         return { label: 'E', color: '#ef4444', desc: 'Precisa aprender mais!' };
     }
@@ -716,7 +716,7 @@
         ctx.fillStyle = '#10b981';
         ctx.fillText('Saldo: ' + formatMoney(saldo), 20, y);
 
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = '#6C67BD';
         ctx.fillText('Poupanca: ' + formatMoney(poupanca), 20 + gap, y);
 
         ctx.fillStyle = '#3b82f6';
@@ -737,7 +737,7 @@
 
         // Coin icon
         const coinY = H * 0.35;
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = '#6C67BD';
         ctx.beginPath();
         ctx.arc(W / 2, coinY, 40 * scale, 0, Math.PI * 2);
         ctx.fill();
@@ -842,7 +842,7 @@
         const startY = cardY + 120 * scale;
         const gapY = optH + 15 * scale;
 
-        const colors = ['#10b981', '#3b82f6', '#f59e0b'];
+        const colors = ['#10b981', '#3b82f6', '#6C67BD'];
         dec.options.forEach((opt, i) => {
             addButton(cardX + 30, startY + i * gapY, optW, optH, opt.text, () => {
                 processDecision(opt);
@@ -903,7 +903,7 @@
 
         if (!isGood && poupanca > 0) {
             ctx.font = `${13 * scale}px 'Segoe UI', sans-serif`;
-            ctx.fillStyle = '#f59e0b';
+            ctx.fillStyle = '#6C67BD';
             ctx.fillText('(Sua poupanca pode cobrir se o saldo nao for suficiente)', W / 2, cardY + 240 * scale);
         }
 
@@ -941,7 +941,7 @@
         // Bar chart
         const barLabels = ['Necessidades', 'Desejos', 'Poupanca', 'Investimento'];
         const barValues = [hist.necessidades, hist.desejos, hist.poupancaMes, hist.investMes];
-        const barColors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
+        const barColors = ['#ef4444', '#6C67BD', '#10b981', '#3b82f6'];
         const maxVal = Math.max(...barValues, 100);
         const barAreaX = cardX + 40;
         const barAreaW = cardW - 80;
@@ -973,7 +973,7 @@
         ctx.fillStyle = '#10b981';
         ctx.fillText('Saldo: ' + formatMoney(saldo), W / 2 - 140 * scale, totalsY);
 
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = '#6C67BD';
         ctx.fillText('Poupanca: ' + formatMoney(poupanca), W / 2, totalsY);
 
         ctx.fillStyle = '#3b82f6';
@@ -1104,7 +1104,7 @@
         const summaryY = H * 0.41;
         const summaryItems = [
             { label: 'Saldo Final', value: formatMoney(saldo), color: '#10b981' },
-            { label: 'Poupanca', value: formatMoney(poupanca), color: '#f59e0b' },
+            { label: 'Poupanca', value: formatMoney(poupanca), color: '#6C67BD' },
             { label: 'Investimentos', value: formatMoney(investimentos), color: '#3b82f6' },
             { label: 'Total Gastos', value: formatMoney(totalGastos), color: '#ef4444' },
             { label: 'Ganhos Extra', value: formatMoney(totalGanhosExtra), color: '#a855f7' },
@@ -1166,14 +1166,14 @@
                 };
 
                 drawLine(saldoVals, '#10b981');
-                drawLine(poupVals, '#f59e0b');
+                drawLine(poupVals, '#6C67BD');
                 drawLine(investVals, '#3b82f6');
 
                 // Legend
                 const legendY = chartY + chartH + 15 * scale;
                 const legends = [
                     { label: 'Saldo', color: '#10b981' },
-                    { label: 'Poupanca', color: '#f59e0b' },
+                    { label: 'Poupanca', color: '#6C67BD' },
                     { label: 'Investimentos', color: '#3b82f6' }
                 ];
                 ctx.font = `${11 * scale}px 'Segoe UI', sans-serif`;
@@ -1191,7 +1191,7 @@
         // Tips
         const tipsY = H - 130 * scale;
         ctx.font = `bold ${14 * scale}px 'Segoe UI', sans-serif`;
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = '#6C67BD';
         ctx.textAlign = 'center';
         ctx.fillText('Dicas para Voce:', W / 2, tipsY);
 

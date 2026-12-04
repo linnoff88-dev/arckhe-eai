@@ -436,7 +436,7 @@ function drawMission() {
 
   // Streak
   if (streak > 0) {
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = 'bold 16px Arial';
     ctx.textAlign = 'left';
     ctx.fillText(`🔥 ${streak}`, 20, 35);
@@ -570,7 +570,7 @@ function drawLab() {
     ctx.font = '16px Arial';
     ctx.fillText(eq.name, 85, 140 + i * 60);
 
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.textAlign = 'right';
     ctx.fillText(`Nível ${eq.level}`, canvas.width - 45, 140 + i * 60);
   });

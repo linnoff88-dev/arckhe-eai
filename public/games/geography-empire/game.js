@@ -235,7 +235,7 @@ function drawMenu() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // Title
-  ctx.fillStyle = '#fbbf24';
+  ctx.fillStyle = '#AA85B1';
   ctx.font = 'bold 36px Arial';
   ctx.textAlign = 'center';
   ctx.fillText('🌍 GEOGRAPHY EMPIRE', canvas.width / 2, 65);
@@ -407,7 +407,7 @@ function drawConquest() {
 
   // Streak
   if (streak > 0) {
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = 'bold 16px Arial';
     ctx.textAlign = 'left';
     ctx.fillText(`🔥 ${streak}`, 20, 35);

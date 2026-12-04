@@ -62,7 +62,7 @@ class TowerDefenseGame {
         damage: 40,
         range: 100,
         fireRate: 0.5,
-        color: '#f59e0b',
+        color: '#6C67BD',
         projectileColor: '#fcd34d',
         projectileSpeed: 5,
         splash: 40,
@@ -796,7 +796,7 @@ class TowerDefenseGame {
     ctx.fillText('JOGAR', cx, cy + 52);
 
     // High Score
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#AA85B1';
     ctx.font = '16px Arial';
     ctx.fillText(`Recorde: ${this.highScore}`, cx, cy + 90);
 
@@ -983,7 +983,7 @@ class TowerDefenseGame {
     ctx.fillStyle = '#1f2937';
     ctx.fillRect(barX, barY, barWidth, barHeight);
 
-    ctx.fillStyle = healthPercent > 0.5 ? '#22c55e' : healthPercent > 0.25 ? '#f59e0b' : '#ef4444';
+    ctx.fillStyle = healthPercent > 0.5 ? '#22c55e' : healthPercent > 0.25 ? '#6C67BD' : '#ef4444';
     ctx.fillRect(barX, barY, barWidth * healthPercent, barHeight);
   }
 
@@ -1045,7 +1045,7 @@ class TowerDefenseGame {
       ctx.fillText(icons[key], btnX + 25, btnY + 30);
 
       // Custo
-      ctx.fillStyle = canAfford ? '#fbbf24' : '#6b7280';
+      ctx.fillStyle = canAfford ? '#AA85B1' : '#6b7280';
       ctx.font = '12px Arial';
       ctx.fillText(`${tower.cost}`, btnX + 60, btnY + 32);
     });
@@ -1137,7 +1137,7 @@ class TowerDefenseGame {
     ctx.fillText(`Score: ${this.score}`, this.canvas.width / 2, this.canvas.height / 2);
 
     if (this.rewards) {
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = '#AA85B1';
       ctx.fillText(`+${this.rewards.xp} XP   +${this.rewards.coins} 🪙`, this.canvas.width / 2, this.canvas.height / 2 + 40);
     }
 

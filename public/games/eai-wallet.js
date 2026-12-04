@@ -306,7 +306,7 @@ const EAI = (function() {
         right: 20px;
         width: 60px;
         height: 60px;
-        background: linear-gradient(135deg, #F59E0B, #D97706);
+        background: linear-gradient(135deg, #6C67BD, #D97706);
         border: 3px solid #92400E;
         border-radius: 14px;
         cursor: pointer;
@@ -342,7 +342,7 @@ const EAI = (function() {
 
       .eai-chest-content {
         background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-        border: 3px solid #F59E0B;
+        border: 3px solid #6C67BD;
         border-radius: 20px;
         padding: 1.5rem;
         min-width: 300px;
@@ -357,7 +357,7 @@ const EAI = (function() {
 
       .eai-chest-title {
         font-size: 1.5rem;
-        color: #F59E0B;
+        color: #6C67BD;
         margin-bottom: 1.25rem;
         font-family: system-ui, sans-serif;
         font-weight: bold;
@@ -388,7 +388,7 @@ const EAI = (function() {
       .eai-currency-item.gold .eai-currency-value { color: #FFD700; }
 
       .eai-total-section {
-        background: linear-gradient(135deg, #F59E0B, #D97706);
+        background: linear-gradient(135deg, #6C67BD, #D97706);
         border-radius: 12px;
         padding: 0.75rem;
         margin-bottom: 1rem;

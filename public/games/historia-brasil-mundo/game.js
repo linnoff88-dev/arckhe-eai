@@ -155,7 +155,7 @@
             id: 2, grade: "5º ano",
             title: "Brasil Colônia",
             subtitle: "Independência do Brasil",
-            color: "#facc15", icon: "👑",
+            color: "#6c67bd", icon: "👑",
             bgGradient: ["#713f12", "#0d0d18"],
             questions: [
                 { q: "Quem proclamou a Independência do Brasil?", opts: ["Tiradentes", "Dom Pedro I", "Getúlio Vargas", "Princesa Isabel"], ans: 1 },
@@ -322,7 +322,7 @@
         ctx.fillStyle = "rgba(0,0,0,0.4)";
         drawRoundedRect(10, 10, 180, 40, 8);
         ctx.fill();
-        ctx.fillStyle = "#facc15";
+        ctx.fillStyle = "#6c67bd";
         ctx.font = "bold 16px 'Segoe UI', sans-serif";
         ctx.textAlign = "left";
         ctx.fillText("⭐ " + state.score + " pts", 22, 36);
@@ -331,7 +331,7 @@
         ctx.fillStyle = "rgba(0,0,0,0.4)";
         drawRoundedRect(200, 10, 140, 40, 8);
         ctx.fill();
-        ctx.fillStyle = "#f59e0b";
+        ctx.fillStyle = "#6C67BD";
         ctx.fillText("🪙 " + state.coins, 212, 36);
 
         // Streak
@@ -366,9 +366,9 @@
         // Title
         const titleY = H * 0.2;
         ctx.save();
-        ctx.shadowColor = "#f59e0b";
+        ctx.shadowColor = "#6C67BD";
         ctx.shadowBlur = 20 + Math.sin(state.menuPulse) * 10;
-        ctx.fillStyle = "#f59e0b";
+        ctx.fillStyle = "#6C67BD";
         ctx.font = "bold " + Math.min(48, W * 0.08) + "px 'Segoe UI', sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("📜 História: Brasil e Mundo", W / 2, titleY);
@@ -403,7 +403,7 @@
         ctx.translate(-W / 2, -(btnY + btnH / 2));
 
         const grad = ctx.createLinearGradient(btnX, btnY, btnX + btnW, btnY + btnH);
-        grad.addColorStop(0, "#f59e0b");
+        grad.addColorStop(0, "#6C67BD");
         grad.addColorStop(1, "#d97706");
         ctx.fillStyle = grad;
         drawRoundedRect(btnX, btnY, btnW, btnH, 14);
@@ -453,7 +453,7 @@
         if (state.currentEra > 0) {
             const grad = ctx.createLinearGradient(startX, 0, startX + (state.currentEra) * nodeSpacing, 0);
             grad.addColorStop(0, "#4ade80");
-            grad.addColorStop(1, "#facc15");
+            grad.addColorStop(1, "#6c67bd");
             ctx.strokeStyle = grad;
             ctx.lineWidth = 4;
             ctx.beginPath();
@@ -480,7 +480,7 @@
                 // Stars
                 const stars = state.eraResults[i] || 0;
                 for (let s = 0; s < 3; s++) {
-                    ctx.fillStyle = s < stars ? "#facc15" : "rgba(255,255,255,0.2)";
+                    ctx.fillStyle = s < stars ? "#6c67bd" : "rgba(255,255,255,0.2)";
                     drawStar(x - 16 + s * 16, lineY + radius + 18, 7, true);
                 }
             } else if (current) {
@@ -757,8 +757,8 @@
             const sx = cx - 60 + i * 60;
             const filled = i < stars;
             const size = 24 + (filled ? Math.sin(Date.now() * 0.003 + i) * 3 : 0);
-            ctx.fillStyle = filled ? "#facc15" : "rgba(255,255,255,0.15)";
-            ctx.strokeStyle = filled ? "#facc15" : "rgba(255,255,255,0.3)";
+            ctx.fillStyle = filled ? "#6c67bd" : "rgba(255,255,255,0.15)";
+            ctx.strokeStyle = filled ? "#6c67bd" : "rgba(255,255,255,0.3)";
             ctx.lineWidth = 2;
             drawStar(sx, starY, size, filled);
             if (!filled) {
@@ -776,10 +776,10 @@
         ctx.fill();
 
         ctx.font = "16px 'Segoe UI', sans-serif";
-        ctx.fillStyle = "#facc15";
+        ctx.fillStyle = "#6c67bd";
         ctx.textAlign = "left";
         ctx.fillText("⭐ Pontos ganhos: +" + (state.eraCorrect * 20 + (stars === 3 ? 30 : 0)), sBoxX + 20, sBoxY + 30);
-        ctx.fillStyle = "#f59e0b";
+        ctx.fillStyle = "#6C67BD";
         ctx.fillText("🪙 Moedas ganhas: +" + (state.eraCorrect * 5), sBoxX + 20, sBoxY + 55);
         ctx.fillStyle = "#f43f5e";
         ctx.fillText("🔥 Maior sequência: " + state.maxStreak, sBoxX + 20, sBoxY + 80);
@@ -816,13 +816,13 @@
 
         // Confetti particles
         if (particles.length < 40) {
-            spawnParticles(Math.random() * W, -10, ["#f59e0b", "#4ade80", "#60a5fa", "#f43f5e", "#c084fc"][Math.floor(Math.random() * 5)], 2, 2);
+            spawnParticles(Math.random() * W, -10, ["#6C67BD", "#4ade80", "#60a5fa", "#f43f5e", "#c084fc"][Math.floor(Math.random() * 5)], 2, 2);
         }
 
         ctx.save();
-        ctx.shadowColor = "#facc15";
+        ctx.shadowColor = "#6c67bd";
         ctx.shadowBlur = 30;
-        ctx.fillStyle = "#facc15";
+        ctx.fillStyle = "#6c67bd";
         ctx.font = "bold " + Math.min(42, W * 0.07) + "px 'Segoe UI', sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("🏆 Parabéns! 🏆", cx, H * 0.12);
@@ -836,7 +836,7 @@
         const totalStars = state.eraResults.reduce((a, b) => a + b, 0);
         const maxStars = ERAS.length * 3;
 
-        ctx.fillStyle = "#facc15";
+        ctx.fillStyle = "#6c67bd";
         ctx.font = "bold 36px 'Segoe UI', sans-serif";
         ctx.fillText("⭐ " + totalStars + " / " + maxStars + " estrelas", cx, H * 0.27);
 
@@ -861,7 +861,7 @@
             const stars = state.eraResults[i] || 0;
             ctx.textAlign = "right";
             for (let s = 0; s < 3; s++) {
-                ctx.fillStyle = s < stars ? "#facc15" : "rgba(255,255,255,0.15)";
+                ctx.fillStyle = s < stars ? "#6c67bd" : "rgba(255,255,255,0.15)";
                 drawStar(boxX + boxW - 60 + s * 20, ry + 14, 8, true);
             }
         });
@@ -872,7 +872,7 @@
         ctx.font = "bold 18px 'Segoe UI', sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("Pontuaçêo final: " + state.score + " pts", cx, statY);
-        ctx.fillStyle = "#f59e0b";
+        ctx.fillStyle = "#6C67BD";
         ctx.fillText("Moedas coletadas: " + state.coins, cx, statY + 28);
         ctx.fillStyle = "#f43f5e";
         ctx.fillText("Maior sequência: " + state.maxStreak, cx, statY + 56);
@@ -884,7 +884,7 @@
         const bY = Math.min(statY + 80, H - 80);
 
         const grad = ctx.createLinearGradient(bX, bY, bX + bW, bY + bH);
-        grad.addColorStop(0, "#f59e0b");
+        grad.addColorStop(0, "#6C67BD");
         grad.addColorStop(1, "#d97706");
         ctx.fillStyle = grad;
         drawRoundedRect(bX, bY, bW, bH, 12);
@@ -992,7 +992,7 @@
                 }
 
                 sfxStar();
-                spawnParticles(W / 2, H * 0.5, "#facc15", 40, 5);
+                spawnParticles(W / 2, H * 0.5, "#6c67bd", 40, 5);
                 startTransition("quiz", "eraResult");
             }
         } else if (hit === "nextEra") {

@@ -88,8 +88,8 @@
     }
 
     function spawnCoinParticles(x, y) {
-        spawnParticles(x, y, '#fbbf24', 15, 4);
-        spawnParticles(x, y, '#f59e0b', 10, 3);
+        spawnParticles(x, y, '#AA85B1', 15, 4);
+        spawnParticles(x, y, '#6C67BD', 10, 3);
     }
 
     function updateParticles() {
@@ -348,7 +348,7 @@
             const btn = answerButtons[idx];
             if (btn) {
                 spawnCoinParticles(btn.x + btn.w / 2, btn.y);
-                addFloatingText(`+${points}`, btn.x + btn.w / 2, btn.y - 20, '#fbbf24');
+                addFloatingText(`+${points}`, btn.x + btn.w / 2, btn.y - 20, '#AA85B1');
                 if (combo > 1) {
                     addFloatingText(`Combo x${combo}!`, btn.x + btn.w / 2, btn.y - 50, '#a855f7');
                 }
@@ -459,7 +459,7 @@
         const pad = 20;
 
         // Score
-        ctx.fillStyle = '#fbbf24';
+        ctx.fillStyle = '#AA85B1';
         ctx.font = 'bold 22px Segoe UI, sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText(`Pontos: ${score}`, pad, 35);
@@ -522,7 +522,7 @@
         ctx.fill();
 
         // Head
-        ctx.fillStyle = '#fbbf24';
+        ctx.fillStyle = '#AA85B1';
         ctx.beginPath();
         ctx.arc(x, cy - 20, 14, 0, Math.PI * 2);
         ctx.fill();
@@ -553,7 +553,7 @@
         ctx.fill();
 
         // Star on hat
-        ctx.fillStyle = '#fbbf24';
+        ctx.fillStyle = '#AA85B1';
         ctx.font = '10px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('★', x, cy - 37);
@@ -637,7 +637,7 @@
         // Progress arc
         ctx.beginPath();
         ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-        ctx.strokeStyle = frac > 0.3 ? '#22c55e' : frac > 0.1 ? '#f59e0b' : '#ef4444';
+        ctx.strokeStyle = frac > 0.3 ? '#22c55e' : frac > 0.1 ? '#6C67BD' : '#ef4444';
         ctx.lineWidth = 4;
         ctx.lineCap = 'round';
         ctx.stroke();
@@ -803,7 +803,7 @@
         ctx.font = 'bold 36px Segoe UI, sans-serif';
         ctx.fillText('Nível Completo!', w / 2, h * 0.35);
 
-        ctx.fillStyle = '#fbbf24';
+        ctx.fillStyle = '#AA85B1';
         ctx.font = 'bold 22px Segoe UI, sans-serif';
         ctx.fillText(`Pontuaçêo: ${score}`, w / 2, h * 0.45);
 
@@ -835,7 +835,7 @@
         ctx.font = 'bold 36px Segoe UI, sans-serif';
         ctx.fillText('Fim de Jogo', w / 2, h * 0.32);
 
-        ctx.fillStyle = '#fbbf24';
+        ctx.fillStyle = '#AA85B1';
         ctx.font = 'bold 24px Segoe UI, sans-serif';
         ctx.fillText(`Pontuaçêo Final: ${score}`, w / 2, h * 0.42);
 
@@ -868,7 +868,7 @@
         ctx.textAlign = 'center';
         ctx.fillText('🏆', w / 2, h * 0.18);
 
-        ctx.fillStyle = '#fbbf24';
+        ctx.fillStyle = '#AA85B1';
         ctx.font = 'bold 40px Segoe UI, sans-serif';
         ctx.fillText('Parabéns!', w / 2, h * 0.30);
 
@@ -876,7 +876,7 @@
         ctx.font = 'bold 22px Segoe UI, sans-serif';
         ctx.fillText('Você completou todos os níveis!', w / 2, h * 0.38);
 
-        ctx.fillStyle = '#fbbf24';
+        ctx.fillStyle = '#AA85B1';
         ctx.font = 'bold 28px Segoe UI, sans-serif';
         ctx.fillText(`Pontuaçêo Final: ${score}`, w / 2, h * 0.48);
 

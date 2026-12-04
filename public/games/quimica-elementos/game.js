@@ -834,7 +834,7 @@
         ctx.fillText(title, pad + S(15), pad + S(25));
 
         // Score
-        ctx.fillStyle = "#fbbf24";
+        ctx.fillStyle = "#AA85B1";
         ctx.font = `bold ${S(14)}px 'Segoe UI', sans-serif`;
         ctx.textAlign = "center";
         ctx.fillText(`Pts: ${STATE.modeScore}`, canvas.width / 2, pad + S(25));
@@ -866,7 +866,7 @@
         const frac = Math.max(0, STATE.questionTimer / STATE.maxQuestionTime);
         let barColor;
         if (frac > 0.5) barColor = "#22c55e";
-        else if (frac > 0.25) barColor = "#f59e0b";
+        else if (frac > 0.25) barColor = "#6C67BD";
         else barColor = "#ef4444";
 
         drawRoundedRect(pad * 2, barY, barW, barH, 3);
@@ -916,7 +916,7 @@
         ctx.textAlign = "center";
         ctx.fillText("Resultado", cx, cy - S(100));
 
-        ctx.fillStyle = "#fbbf24";
+        ctx.fillStyle = "#AA85B1";
         ctx.font = `bold ${S(40)}px 'Segoe UI', sans-serif`;
         ctx.fillText(`${STATE.modeScore} pontos`, cx, cy - S(40));
 
@@ -934,7 +934,7 @@
         const starY = cy + S(70);
         for (let i = 0; i < 3; i++) {
             ctx.font = `${S(30)}px 'Segoe UI', sans-serif`;
-            ctx.fillStyle = i < stars ? "#fbbf24" : "rgba(255,255,255,0.15)";
+            ctx.fillStyle = i < stars ? "#AA85B1" : "rgba(255,255,255,0.15)";
             ctx.fillText("\u2605", cx - S(45) + i * S(45), starY);
         }
 
