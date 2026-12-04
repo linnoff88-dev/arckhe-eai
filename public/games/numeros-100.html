@@ -1,519 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Números até 100 - EAI Games</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #6C67BD 100%);
-      min-height: 100vh;
-      font-family: 'Comic Sans MS', 'Segoe UI', system-ui, sans-serif;
-      padding: 1rem;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
     }
-
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    h1 {
-      text-align: center;
-      color: white;
-      font-size: 2.5rem;
-      margin-bottom: 0.5rem;
-      text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
-    }
-
-    .subtitle {
-      text-align: center;
-      color: rgba(255,255,255,0.9);
-      margin-bottom: 1.5rem;
-      font-size: 1.2rem;
-    }
-
-    .modes {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-    }
-
-    .mode-btn {
-      padding: 1rem 2rem;
-      border: 4px solid white;
-      border-radius: 2rem;
-      background: rgba(255,255,255,0.2);
-      color: white;
-      font-size: 1.1rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-
-    .mode-btn.active {
-      background: white;
-      color: #8B5CF6;
-    }
-
-    .mode-btn:hover { transform: scale(1.05); }
-
-    .game-area {
-      background: white;
-      border-radius: 2rem;
-      padding: 2rem;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-    }
-
-    /* Number Grid */
-    .number-grid {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 0.3rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .number-cell {
-      aspect-ratio: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
-      border-radius: 0.5rem;
-      font-size: 1rem;
-      font-weight: bold;
-      color: #374151;
-      cursor: pointer;
-      transition: all 0.2s;
-      border: 2px solid transparent;
-    }
-
-    .number-cell:hover {
-      transform: scale(1.15);
-      background: linear-gradient(135deg, #8B5CF6, #7C3AED);
-      color: white;
-      z-index: 1;
-    }
-
-    .number-cell.highlight {
-      background: linear-gradient(135deg, #6C67BD, #D97706);
-      color: white;
-      animation: pulse 0.5s ease infinite alternate;
-    }
-
-    .number-cell.tens {
-      background: linear-gradient(135deg, #EC4899, #DB2777);
-      color: white;
-    }
-
-    @keyframes pulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.1); }
-    }
-
-    /* Counting Mode */
-    .counting-area {
-      text-align: center;
-    }
-
-    .big-number {
-      font-size: 10rem;
-      font-weight: bold;
-      background: linear-gradient(135deg, #8B5CF6, #EC4899);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: bounce 1s ease infinite;
-      cursor: pointer;
-    }
-
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-
-    .number-words {
-      font-size: 1.8rem;
-      color: #6B7280;
-      margin: 1rem 0;
-    }
-
-    .objects-display {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.5rem;
-      margin: 1.5rem 0;
-      padding: 1rem;
-      background: #f3f4f6;
-      border-radius: 1rem;
-      min-height: 80px;
-    }
-
-    .object-item {
-      font-size: 1.8rem;
-      animation: popIn 0.3s ease;
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0); }
-      80% { transform: scale(1.2); }
-      100% { transform: scale(1); }
-    }
-
-    .nav-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin-top: 1.5rem;
-    }
-
-    .nav-btn {
-      padding: 1rem 2rem;
-      border: none;
-      border-radius: 1rem;
-      font-size: 1.2rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .nav-btn.prev { background: #E5E7EB; color: #374151; }
-    .nav-btn.next { background: linear-gradient(135deg, #10B981, #059669); color: white; }
-    .nav-btn:hover { transform: scale(1.05); }
-
-    .sound-btn {
-      background: linear-gradient(135deg, #8B5CF6, #7C3AED);
-      color: white;
-      border: none;
-      padding: 1rem 2rem;
-      border-radius: 1rem;
-      font-size: 1.2rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin: 1rem auto;
-    }
-
-    /* Quiz Mode */
-    .stats {
-      display: flex;
-      justify-content: center;
-      gap: 2rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .stat {
-      text-align: center;
-      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
-      padding: 1rem 2rem;
-      border-radius: 1rem;
-    }
-
-    .stat-value {
-      font-size: 2rem;
-      font-weight: bold;
-      color: #D97706;
-    }
-
-    .stat-label {
-      font-size: 0.9rem;
-      color: #92400E;
-    }
-
-    .quiz-question {
-      text-align: center;
-      font-size: 1.5rem;
-      color: #374151;
-      margin-bottom: 1rem;
-    }
-
-    .quiz-display {
-      display: flex;
-      justify-content: center;
-      gap: 2rem;
-      align-items: center;
-      margin: 1.5rem 0;
-      flex-wrap: wrap;
-    }
-
-    .quiz-number {
-      font-size: 6rem;
-      font-weight: bold;
-      color: #8B5CF6;
-    }
-
-    .quiz-objects {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      max-width: 200px;
-      justify-content: center;
-    }
-
-    .quiz-objects span {
-      font-size: 2rem;
-    }
-
-    .quiz-options {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-      max-width: 500px;
-      margin: 0 auto;
-    }
-
-    .quiz-option {
-      padding: 1.5rem;
-      border: 4px solid #E5E7EB;
-      border-radius: 1.5rem;
-      background: white;
-      font-size: 2rem;
-      font-weight: bold;
-      color: #374151;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-
-    .quiz-option:hover {
-      border-color: #8B5CF6;
-      transform: scale(1.05);
-    }
-
-    .quiz-option.correct {
-      border-color: #10B981;
-      background: #D1FAE5;
-      color: #065F46;
-    }
-
-    .quiz-option.wrong {
-      border-color: #EF4444;
-      background: #FEE2E2;
-      color: #991B1B;
-    }
-
-    .message {
-      text-align: center;
-      padding: 1rem;
-      border-radius: 1rem;
-      font-size: 1.3rem;
-      font-weight: bold;
-      margin-top: 1rem;
-      display: none;
-    }
-
-    .message.show { display: block; animation: popIn 0.3s ease; }
-    .message.success { background: #D1FAE5; color: #065F46; }
-    .message.error { background: #FEE2E2; color: #991B1B; }
-
-    .end-screen {
-      text-align: center;
-      display: none;
-    }
-
-    .end-screen.active { display: block; }
-    .end-stars { font-size: 4rem; margin: 1rem 0; }
-    .end-score { font-size: 3rem; font-weight: bold; color: #D97706; }
-
-    .restart-btn {
-      margin-top: 1.5rem;
-      padding: 1rem 3rem;
-      background: linear-gradient(135deg, #8B5CF6, #EC4899);
-      color: white;
-      border: none;
-      border-radius: 2rem;
-      font-size: 1.3rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .restart-btn:hover { transform: scale(1.05); }
-
-    /* Sequence game */
-    .sequence-area {
-      text-align: center;
-    }
-
-    .sequence-display {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      margin: 1.5rem 0;
-    }
-
-    .sequence-box {
-      width: 60px;
-      height: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
-      border-radius: 0.75rem;
-      font-size: 1.5rem;
-      font-weight: bold;
-      color: #374151;
-      border: 3px solid #E5E7EB;
-    }
-
-    .sequence-box.empty {
-      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
-      border-color: #6C67BD;
-    }
-
-    .sequence-box.answer {
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .sequence-box.answer:hover {
-      transform: scale(1.1);
-      border-color: #8B5CF6;
-    }
-
-    .sequence-options {
-      display: flex;
-      justify-content: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin-top: 1.5rem;
-    }
-
-    .sequence-option {
-      width: 60px;
-      height: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: white;
-      border: 3px solid #8B5CF6;
-      border-radius: 0.75rem;
-      font-size: 1.5rem;
-      font-weight: bold;
-      color: #8B5CF6;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .sequence-option:hover {
-      background: #8B5CF6;
-      color: white;
-      transform: scale(1.1);
-    }
-
-    .sequence-option.used {
-      opacity: 0.3;
-      pointer-events: none;
-    }
-
-    @media (max-width: 600px) {
-      .big-number { font-size: 6rem; }
-      .number-grid { gap: 0.2rem; }
-      .number-cell { font-size: 0.8rem; }
-      h1 { font-size: 1.8rem; }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>🔢 Números até 100</h1>
-    <p class="subtitle">Aprenda a contar de 1 a 100!</p>
-
-    <div class="modes">
-      <button class="mode-btn active" data-mode="count">🔢 Contar</button>
-      <button class="mode-btn" data-mode="grid">📊 Tabela</button>
-      <button class="mode-btn" data-mode="sequence">📝 Sequência</button>
-      <button class="mode-btn" data-mode="quiz">🎯 Quiz</button>
-    </div>
-
-    <div class="game-area">
-      <!-- Count Mode -->
-      <div id="countMode" class="counting-area">
-        <div class="big-number" id="bigNumber" onclick="speakNumber()">1</div>
-        <div class="number-words" id="numberWords">um</div>
-
-        <button class="sound-btn" onclick="speakNumber()">
-          🔊 Ouvir o número
-        </button>
-
-        <div class="objects-display" id="objectsDisplay"></div>
-
-        <div class="nav-buttons">
-          <button class="nav-btn prev" onclick="prevNumber()">⬅️ -1</button>
-          <button class="nav-btn" onclick="goToNumber(1)" style="background:#6C67BD;color:white">1</button>
-          <button class="nav-btn" onclick="goToNumber(10)" style="background:#EC4899;color:white">10</button>
-          <button class="nav-btn" onclick="goToNumber(50)" style="background:#8B5CF6;color:white">50</button>
-          <button class="nav-btn" onclick="goToNumber(100)" style="background:#10B981;color:white">100</button>
-          <button class="nav-btn next" onclick="nextNumber()">+1 ➡️</button>
-        </div>
-      </div>
-
-      <!-- Grid Mode -->
-      <div id="gridMode" style="display:none">
-        <div class="number-grid" id="numberGrid"></div>
-        <p style="text-align:center;color:#6B7280;">Clique em um número para ouvi-lo!</p>
-      </div>
-
-      <!-- Sequence Mode -->
-      <div id="sequenceMode" style="display:none" class="sequence-area">
-        <div class="stats">
-          <div class="stat">
-            <div class="stat-value" id="seqScore">0</div>
-            <div class="stat-label">Pontos</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="seqRound">1</div>
-            <div class="stat-label">Rodada</div>
-          </div>
-        </div>
-
-        <p class="quiz-question">Complete a sequência:</p>
-        <div class="sequence-display" id="sequenceDisplay"></div>
-        <div class="sequence-options" id="sequenceOptions"></div>
-        <div class="message" id="seqMessage"></div>
-      </div>
-
-      <!-- Quiz Mode -->
-      <div id="quizMode" style="display:none">
-        <div class="stats">
-          <div class="stat">
-            <div class="stat-value" id="score">0</div>
-            <div class="stat-label">Pontos</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value"><span id="current">1</span>/10</div>
-            <div class="stat-label">Questêo</div>
-          </div>
-        </div>
-
-        <div class="quiz-question" id="quizQuestion">Quantos objetos existem?</div>
-
-        <div class="quiz-display">
-          <div class="quiz-objects" id="quizObjects"></div>
-        </div>
-
-        <div class="quiz-options" id="quizOptions"></div>
-        <div class="message" id="message"></div>
-      </div>
-
-      <!-- End Screen -->
-      <div class="end-screen" id="endScreen">
-        <h2>🎉 Parabéns!</h2>
-        <div class="end-stars" id="endStars">⭐⭐⭐</div>
-        <div class="end-score" id="endScore">100 pontos</div>
-        <p id="endMessage">Você é fera nos números!</p>
-        <button class="restart-btn" onclick="restartQuiz()">🔄 Jogar Novamente</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="eai-wallet.js"></script>
-  <script src="eai-counter.js"></script>
-  <script>document.addEventListener('DOMContentLoaded', () => initEaiCounter('numeros-100'));</script>
-
-  <script>
-    const numberWords = {
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Números até 100 - EAI Games</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{background:linear-gradient(135deg,#8b5cf6 0,#ec4899 50%,#6c67bd 100%);min-height:100vh;font-family:'Comic Sans MS','Segoe UI',system-ui,sans-serif;padding:1rem}.container{max-width:900px;margin:0 auto}h1{text-align:center;color:#fff;font-size:2.5rem;margin-bottom:.5rem;text-shadow:3px 3px 0 rgba(0,0,0,.2)}.subtitle{text-align:center;color:rgba(255,255,255,.9);margin-bottom:1.5rem;font-size:1.2rem}.modes{display:flex;justify-content:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}.mode-btn{padding:1rem 2rem;border:4px solid #fff;border-radius:2rem;background:rgba(255,255,255,.2);color:#fff;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .3s}.mode-btn.active{background:#fff;color:#8b5cf6}.mode-btn:hover{transform:scale(1.05)}.game-area{background:#fff;border-radius:2rem;padding:2rem;box-shadow:0 20px 60px rgba(0,0,0,.2)}.number-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:.3rem;margin-bottom:1.5rem}.number-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f3f4f6,#e5e7eb);border-radius:.5rem;font-size:1rem;font-weight:700;color:#374151;cursor:pointer;transition:all .2s;border:2px solid transparent}.number-cell:hover{transform:scale(1.15);background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;z-index:1}.number-cell.highlight{background:linear-gradient(135deg,#6c67bd,#d97706);color:#fff;animation:pulse .5s ease infinite alternate}.number-cell.tens{background:linear-gradient(135deg,#ec4899,#db2777);color:#fff}@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.1)}}.counting-area{text-align:center}.big-number{font-size:10rem;font-weight:700;background:linear-gradient(135deg,#8b5cf6,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:bounce 1s ease infinite;cursor:pointer}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}.number-words{font-size:1.8rem;color:#6b7280;margin:1rem 0}.objects-display{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:1.5rem 0;padding:1rem;background:#f3f4f6;border-radius:1rem;min-height:80px}.object-item{font-size:1.8rem;animation:popIn .3s ease}@keyframes popIn{0%{transform:scale(0)}80%{transform:scale(1.2)}100%{transform:scale(1)}}.nav-buttons{display:flex;justify-content:center;gap:1rem;margin-top:1.5rem}.nav-btn{padding:1rem 2rem;border:none;border-radius:1rem;font-size:1.2rem;cursor:pointer;transition:all .2s}.nav-btn.prev{background:#e5e7eb;color:#374151}.nav-btn.next{background:linear-gradient(135deg,#10b981,#059669);color:#fff}.nav-btn:hover{transform:scale(1.05)}.sound-btn{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;border:none;padding:1rem 2rem;border-radius:1rem;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;margin:1rem auto}.stats{display:flex;justify-content:center;gap:2rem;margin-bottom:1.5rem}.stat{text-align:center;background:linear-gradient(135deg,#fef3c7,#fde68a);padding:1rem 2rem;border-radius:1rem}.stat-value{font-size:2rem;font-weight:700;color:#d97706}.stat-label{font-size:.9rem;color:#92400e}.quiz-question{text-align:center;font-size:1.5rem;color:#374151;margin-bottom:1rem}.quiz-display{display:flex;justify-content:center;gap:2rem;align-items:center;margin:1.5rem 0;flex-wrap:wrap}.quiz-number{font-size:6rem;font-weight:700;color:#8b5cf6}.quiz-objects{display:flex;flex-wrap:wrap;gap:.5rem;max-width:200px;justify-content:center}.quiz-objects span{font-size:2rem}.quiz-options{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;max-width:500px;margin:0 auto}.quiz-option{padding:1.5rem;border:4px solid #e5e7eb;border-radius:1.5rem;background:#fff;font-size:2rem;font-weight:700;color:#374151;cursor:pointer;transition:all .3s}.quiz-option:hover{border-color:#8b5cf6;transform:scale(1.05)}.quiz-option.correct{border-color:#10b981;background:#d1fae5;color:#065f46}.quiz-option.wrong{border-color:#ef4444;background:#fee2e2;color:#991b1b}.message{text-align:center;padding:1rem;border-radius:1rem;font-size:1.3rem;font-weight:700;margin-top:1rem;display:none}.message.show{display:block;animation:popIn .3s ease}.message.success{background:#d1fae5;color:#065f46}.message.error{background:#fee2e2;color:#991b1b}.end-screen{text-align:center;display:none}.end-screen.active{display:block}.end-stars{font-size:4rem;margin:1rem 0}.end-score{font-size:3rem;font-weight:700;color:#d97706}.restart-btn{margin-top:1.5rem;padding:1rem 3rem;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;border:none;border-radius:2rem;font-size:1.3rem;font-weight:700;cursor:pointer}.restart-btn:hover{transform:scale(1.05)}.sequence-area{text-align:center}.sequence-display{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin:1.5rem 0}.sequence-box{width:60px;height:60px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f3f4f6,#e5e7eb);border-radius:.75rem;font-size:1.5rem;font-weight:700;color:#374151;border:3px solid #e5e7eb}.sequence-box.empty{background:linear-gradient(135deg,#fef3c7,#fde68a);border-color:#6c67bd}.sequence-box.answer{cursor:pointer;transition:all .2s}.sequence-box.answer:hover{transform:scale(1.1);border-color:#8b5cf6}.sequence-options{display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap;margin-top:1.5rem}.sequence-option{width:60px;height:60px;display:flex;align-items:center;justify-content:center;background:#fff;border:3px solid #8b5cf6;border-radius:.75rem;font-size:1.5rem;font-weight:700;color:#8b5cf6;cursor:pointer;transition:all .2s}.sequence-option:hover{background:#8b5cf6;color:#fff;transform:scale(1.1)}.sequence-option.used{opacity:.3;pointer-events:none}@media (max-width:600px){.big-number{font-size:6rem}.number-grid{gap:.2rem}.number-cell{font-size:.8rem}h1{font-size:1.8rem}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="container"> <h1>🔢 Números até 100</h1> <p class="subtitle">Aprenda a contar de 1 a 100!</p> <div class="modes"> <button class="mode-btn active" data-mode="count">🔢 Contar</button> <button class="mode-btn" data-mode="grid">📊 Tabela</button> <button class="mode-btn" data-mode="sequence">📝 Sequência</button> <button class="mode-btn" data-mode="quiz">🎯 Quiz</button> </div> <div class="game-area"> <div id="countMode" class="counting-area"> <div class="big-number" id="bigNumber" onclick="speakNumber()">1</div> <div class="number-words" id="numberWords">um</div> <button class="sound-btn" onclick="speakNumber()"> 🔊 Ouvir o número </button> <div class="objects-display" id="objectsDisplay"></div> <div class="nav-buttons"> <button class="nav-btn prev" onclick="prevNumber()">⬅️ -1</button> <button class="nav-btn" onclick="goToNumber(1)" style="background:#6c67bd;color:#fff">1</button> <button class="nav-btn" onclick="goToNumber(10)" style="background:#ec4899;color:#fff">10</button> <button class="nav-btn" onclick="goToNumber(50)" style="background:#8b5cf6;color:#fff">50</button> <button class="nav-btn" onclick="goToNumber(100)" style="background:#10b981;color:#fff">100</button> <button class="nav-btn next" onclick="nextNumber()">+1 ➡️</button> </div> </div> <div id="gridMode" style="display:none"> <div class="number-grid" id="numberGrid"></div> <p style="text-align:center;color:#6b7280">Clique em um número para ouvi-lo!</p> </div> <div id="sequenceMode" style="display:none" class="sequence-area"> <div class="stats"> <div class="stat"> <div class="stat-value" id="seqScore">0</div> <div class="stat-label">Pontos</div> </div> <div class="stat"> <div class="stat-value" id="seqRound">1</div> <div class="stat-label">Rodada</div> </div> </div> <p class="quiz-question">Complete a sequência:</p> <div class="sequence-display" id="sequenceDisplay"></div> <div class="sequence-options" id="sequenceOptions"></div> <div class="message" id="seqMessage"></div> </div> <div id="quizMode" style="display:none"> <div class="stats"> <div class="stat"> <div class="stat-value" id="score">0</div> <div class="stat-label">Pontos</div> </div> <div class="stat"> <div class="stat-value"><span id="current">1</span>/10</div> <div class="stat-label">Questão</div> </div> </div> <div class="quiz-question" id="quizQuestion">Quantos objetos existem?</div> <div class="quiz-display"> <div class="quiz-objects" id="quizObjects"></div> </div> <div class="quiz-options" id="quizOptions"></div> <div class="message" id="message"></div> </div> <div class="end-screen" id="endScreen"> <h2>🎉 Parabéns!</h2> <div class="end-stars" id="endStars">⭐⭐⭐</div> <div class="end-score" id="endScore">100 pontos</div> <p id="endMessage">Você é fera nos números!</p> <button class="restart-btn" onclick="restartQuiz()">🔄 Jogar Novamente</button> </div> </div> </div> <script src="eai-wallet.js"></script> <script src="eai-counter.js"></script> <script>document.addEventListener('DOMContentLoaded', () => initEaiCounter('numeros-100'));</script> <script> const numberWords = {
       1: 'um', 2: 'dois', 3: 'três', 4: 'quatro', 5: 'cinco',
       6: 'seis', 7: 'sete', 8: 'oito', 9: 'nove', 10: 'dez',
       11: 'onze', 12: 'doze', 13: 'treze', 14: 'quatorze', 15: 'quinze',
@@ -857,8 +373,45 @@
     });
 
     // Initialize
-    updateCountDisplay();
-  </script>
-  <script src="eai-header.js"></script>
-</body>
-</html>
+    updateCountDisplay(); </script> <script src="eai-header.js"></script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

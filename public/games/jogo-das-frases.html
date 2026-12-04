@@ -1,605 +1,38 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jogo das Frases - EAI</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            min-height: 100vh;
-            color: white;
-            overflow-x: hidden;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        /* Header */
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .header h1 {
-            font-size: 2rem;
-            background: linear-gradient(135deg, #f39c12, #e74c3c);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 10px;
-        }
-
-        .header p {
-            color: rgba(255,255,255,0.7);
-            font-size: 0.9rem;
-        }
-
-        /* Stats Bar */
-        .stats-bar {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-
-        .stat {
-            background: rgba(255,255,255,0.1);
-            padding: 10px 20px;
-            border-radius: 12px;
-            text-align: center;
-            min-width: 80px;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #f39c12;
-        }
-
-        .stat-label {
-            font-size: 0.7rem;
-            color: rgba(255,255,255,0.6);
-            text-transform: uppercase;
-        }
-
-        /* Level Selection */
-        .level-selection {
-            text-align: center;
-            padding: 40px;
-        }
-
-        .level-btn {
-            display: block;
-            width: 100%;
-            max-width: 300px;
-            margin: 15px auto;
-            padding: 20px;
-            border: none;
-            border-radius: 16px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            color: white;
-        }
-
-        .level-btn.easy {
-            background: linear-gradient(135deg, #27ae60, #2ecc71);
-        }
-
-        .level-btn.medium {
-            background: linear-gradient(135deg, #f39c12, #e67e22);
-        }
-
-        .level-btn.hard {
-            background: linear-gradient(135deg, #e74c3c, #c0392b);
-        }
-
-        .level-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        .level-btn small {
-            display: block;
-            font-weight: normal;
-            font-size: 0.8rem;
-            opacity: 0.8;
-            margin-top: 5px;
-        }
-
-        /* Game Area */
-        .game-area {
-            display: none;
-        }
-
-        .game-area.active {
-            display: block;
-        }
-
-        /* Sentence Display */
-        .sentence-display {
-            background: rgba(255,255,255,0.1);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 20px;
-            min-height: 120px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .word-slot {
-            background: rgba(255,255,255,0.1);
-            border: 2px dashed rgba(255,255,255,0.3);
-            border-radius: 10px;
-            padding: 12px 20px;
-            min-width: 80px;
-            text-align: center;
-            font-size: 1.1rem;
-            transition: all 0.3s;
-        }
-
-        .word-slot.filled {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-            border: 2px solid #3498db;
-            cursor: pointer;
-        }
-
-        .word-slot.filled:hover {
-            transform: scale(1.05);
-            background: linear-gradient(135deg, #e74c3c, #c0392b);
-        }
-
-        /* Word Bank */
-        .word-bank {
-            background: rgba(255,255,255,0.05);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .word-bank h3 {
-            text-align: center;
-            margin-bottom: 15px;
-            color: rgba(255,255,255,0.7);
-            font-size: 0.9rem;
-        }
-
-        .words-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-        }
-
-        .word-card {
-            background: linear-gradient(135deg, #9b59b6, #8e44ad);
-            padding: 12px 20px;
-            border-radius: 10px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            user-select: none;
-        }
-
-        .word-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 20px rgba(155, 89, 182, 0.4);
-        }
-
-        .word-card.used {
-            opacity: 0.3;
-            pointer-events: none;
-            transform: scale(0.9);
-        }
-
-        /* Hint Section */
-        .hint-section {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .hint-image {
-            font-size: 4rem;
-            margin-bottom: 10px;
-        }
-
-        .hint-text {
-            color: rgba(255,255,255,0.6);
-            font-size: 0.9rem;
-        }
-
-        /* Actions */
-        .actions {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 12px 30px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            color: white;
-        }
-
-        .btn-check {
-            background: linear-gradient(135deg, #27ae60, #2ecc71);
-        }
-
-        .btn-hint {
-            background: linear-gradient(135deg, #f39c12, #e67e22);
-        }
-
-        .btn-clear {
-            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
-        }
-
-        .btn-next {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* Feedback */
-        .feedback {
-            text-align: center;
-            padding: 20px;
-            border-radius: 16px;
-            margin-bottom: 20px;
-            display: none;
-            animation: fadeIn 0.3s;
-        }
-
-        .feedback.show {
-            display: block;
-        }
-
-        .feedback.success {
-            background: rgba(39, 174, 96, 0.2);
-            border: 2px solid #27ae60;
-        }
-
-        .feedback.error {
-            background: rgba(231, 76, 60, 0.2);
-            border: 2px solid #e74c3c;
-        }
-
-        .feedback-icon {
-            font-size: 3rem;
-            margin-bottom: 10px;
-        }
-
-        .feedback-text {
-            font-size: 1.2rem;
-        }
-
-        /* Progress */
-        .progress-container {
-            margin-bottom: 20px;
-        }
-
-        .progress-bar {
-            height: 8px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #f39c12, #e74c3c);
-            border-radius: 4px;
-            transition: width 0.5s;
-        }
-
-        .progress-text {
-            text-align: center;
-            margin-top: 8px;
-            font-size: 0.85rem;
-            color: rgba(255,255,255,0.6);
-        }
-
-        /* Medals */
-        .medals-container {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin: 20px 0;
-        }
-
-        .medal {
-            font-size: 2rem;
-            opacity: 0.3;
-            transition: all 0.3s;
-        }
-
-        .medal.earned {
-            opacity: 1;
-            animation: bounce 0.5s;
-        }
-
-        /* Results Screen */
-        .results-screen {
-            display: none;
-            text-align: center;
-            padding: 40px;
-        }
-
-        .results-screen.active {
-            display: block;
-        }
-
-        .results-title {
-            font-size: 2rem;
-            margin-bottom: 20px;
-            background: linear-gradient(135deg, #f39c12, #e74c3c);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .results-stats {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            max-width: 400px;
-            margin: 0 auto 30px;
-        }
-
-        .result-item {
-            background: rgba(255,255,255,0.1);
-            padding: 20px;
-            border-radius: 16px;
-        }
-
-        .result-value {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #f39c12;
-        }
-
-        .result-label {
-            font-size: 0.8rem;
-            color: rgba(255,255,255,0.6);
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.3); }
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
-        }
-
-        .shake {
-            animation: shake 0.3s;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .header h1 {
-                font-size: 1.5rem;
-            }
-
-            .sentence-display {
-                padding: 20px;
-            }
-
-            .word-slot {
-                padding: 8px 12px;
-                font-size: 0.9rem;
-                min-width: 60px;
-            }
-
-            .word-card {
-                padding: 8px 14px;
-                font-size: 0.9rem;
-            }
-
-            .stats-bar {
-                gap: 10px;
-            }
-
-            .stat {
-                padding: 8px 12px;
-                min-width: 60px;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>📝 Jogo das Frases</h1>
-            <p>Organize as palavras para formar frases corretas!</p>
-        </div>
-
-        <!-- Stats Bar -->
-        <div class="stats-bar">
-            <div class="stat">
-                <div class="stat-value" id="score">0</div>
-                <div class="stat-label">Pontos</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="level">1</div>
-                <div class="stat-label">Nível</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="streak">0</div>
-                <div class="stat-label">Sequência</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="hints">3</div>
-                <div class="stat-label">Dicas</div>
-            </div>
-        </div>
-
-        <!-- Level Selection -->
-        <div class="level-selection" id="levelSelection">
-            <h2 style="margin-bottom: 30px;">Escolha o Nível</h2>
-
-            <button class="level-btn easy" onclick="startGame('easy')">
-                🌱 Fácil
-                <small>Frases simples com 3-4 palavras</small>
-            </button>
-
-            <button class="level-btn medium" onclick="startGame('medium')">
-                🌿 Médio
-                <small>Frases com 5-6 palavras</small>
-            </button>
-
-            <button class="level-btn hard" onclick="startGame('hard')">
-                🌳 Difícil
-                <small>Frases complexas com 7+ palavras</small>
-            </button>
-
-            <div class="medals-container" style="margin-top: 30px;">
-                <span class="medal" id="medal1" title="Mestre das Frases Simples">🥉</span>
-                <span class="medal" id="medal2" title="Construtor de Frases">🥈</span>
-                <span class="medal" id="medal3" title="Gênio da Gramática">🥇</span>
-                <span class="medal" id="medal4" title="Poeta das Palavras">🏆</span>
-                <span class="medal" id="medal5" title="Lenda da Linguagem">👑</span>
-            </div>
-        </div>
-
-        <!-- Game Area -->
-        <div class="game-area" id="gameArea">
-            <!-- Progress -->
-            <div class="progress-container">
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
-                </div>
-                <div class="progress-text">Frase <span id="currentSentence">1</span> de <span id="totalSentences">10</span></div>
-            </div>
-
-            <!-- Hint Section -->
-            <div class="hint-section">
-                <div class="hint-image" id="hintImage">🏠</div>
-                <div class="hint-text" id="hintText">Dica: Algo sobre casa</div>
-            </div>
-
-            <!-- Sentence Display -->
-            <div class="sentence-display" id="sentenceDisplay">
-                <!-- Word slots will be added here -->
-            </div>
-
-            <!-- Feedback -->
-            <div class="feedback" id="feedback">
-                <div class="feedback-icon" id="feedbackIcon">✅</div>
-                <div class="feedback-text" id="feedbackText">Muito bem!</div>
-            </div>
-
-            <!-- Word Bank -->
-            <div class="word-bank">
-                <h3>Palavras Disponíveis</h3>
-                <div class="words-container" id="wordsContainer">
-                    <!-- Word cards will be added here -->
-                </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="actions">
-                <button class="btn btn-hint" id="btnHint" onclick="useHint()">
-                    💡 Dica
-                </button>
-                <button class="btn btn-clear" onclick="clearSentence()">
-                    🔄 Limpar
-                </button>
-                <button class="btn btn-check" id="btnCheck" onclick="checkSentence()">
-                    ✓ Verificar
-                </button>
-                <button class="btn btn-next" id="btnNext" onclick="nextSentence()" style="display: none;">
-                    Próxima →
-                </button>
-            </div>
-        </div>
-
-        <!-- Results Screen -->
-        <div class="results-screen" id="resultsScreen">
-            <div class="results-title">🎉 Parabéns!</div>
-            <p style="margin-bottom: 20px; color: rgba(255,255,255,0.7);">Você completou o desafio!</p>
-
-            <div class="results-stats">
-                <div class="result-item">
-                    <div class="result-value" id="finalScore">0</div>
-                    <div class="result-label">Pontos Totais</div>
-                </div>
-                <div class="result-item">
-                    <div class="result-value" id="finalCorrect">0</div>
-                    <div class="result-label">Frases Corretas</div>
-                </div>
-                <div class="result-item">
-                    <div class="result-value" id="finalStreak">0</div>
-                    <div class="result-label">Maior Sequência</div>
-                </div>
-                <div class="result-item">
-                    <div class="result-value" id="finalLevel">1</div>
-                    <div class="result-label">Nível Alcançado</div>
-                </div>
-            </div>
-
-            <div class="medals-container">
-                <span class="medal" id="resultMedal1">🥉</span>
-                <span class="medal" id="resultMedal2">🥈</span>
-                <span class="medal" id="resultMedal3">🥇</span>
-                <span class="medal" id="resultMedal4">🏆</span>
-                <span class="medal" id="resultMedal5">👑</span>
-            </div>
-
-            <div class="actions" style="margin-top: 30px;">
-                <button class="btn btn-check" onclick="restartGame()">
-                    🔄 Jogar Novamente
-                </button>
-                <button class="btn btn-next" onclick="backToMenu()">
-                    🏠 Menu Principal
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Sentence Database
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Jogo das Frases - EAI</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#1a1a2e 0,#16213e 50%,#0f3460 100%);min-height:100vh;color:#fff;overflow-x:hidden}.container{max-width:900px;margin:0 auto;padding:20px}.header{text-align:center;margin-bottom:20px}.header h1{font-size:2rem;background:linear-gradient(135deg,#f39c12,#e74c3c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}.header p{color:rgba(255,255,255,.7);font-size:.9rem}.stats-bar{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}.stat{background:rgba(255,255,255,.1);padding:10px 20px;border-radius:12px;text-align:center;min-width:80px}.stat-value{font-size:1.5rem;font-weight:700;color:#f39c12}.stat-label{font-size:.7rem;color:rgba(255,255,255,.6);text-transform:uppercase}.level-selection{text-align:center;padding:40px}.level-btn{display:block;width:100%;max-width:300px;margin:15px auto;padding:20px;border:none;border-radius:16px;font-size:1.2rem;font-weight:700;cursor:pointer;transition:all .3s;color:#fff}.level-btn.easy{background:linear-gradient(135deg,#27ae60,#2ecc71)}.level-btn.medium{background:linear-gradient(135deg,#f39c12,#e67e22)}.level-btn.hard{background:linear-gradient(135deg,#e74c3c,#c0392b)}.level-btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.3)}.level-btn small{display:block;font-weight:400;font-size:.8rem;opacity:.8;margin-top:5px}.game-area{display:none}.game-area.active{display:block}.sentence-display{background:rgba(255,255,255,.1);border-radius:20px;padding:30px;margin-bottom:20px;min-height:120px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.word-slot{background:rgba(255,255,255,.1);border:2px dashed rgba(255,255,255,.3);border-radius:10px;padding:12px 20px;min-width:80px;text-align:center;font-size:1.1rem;transition:all .3s}.word-slot.filled{background:linear-gradient(135deg,#3498db,#2980b9);border:2px solid #3498db;cursor:pointer}.word-slot.filled:hover{transform:scale(1.05);background:linear-gradient(135deg,#e74c3c,#c0392b)}.word-bank{background:rgba(255,255,255,.05);border-radius:20px;padding:20px;margin-bottom:20px}.word-bank h3{text-align:center;margin-bottom:15px;color:rgba(255,255,255,.7);font-size:.9rem}.words-container{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.word-card{background:linear-gradient(135deg,#9b59b6,#8e44ad);padding:12px 20px;border-radius:10px;font-size:1rem;cursor:pointer;transition:all .3s;user-select:none}.word-card:hover{transform:translateY(-3px);box-shadow:0 5px 20px rgba(155,89,182,.4)}.word-card.used{opacity:.3;pointer-events:none;transform:scale(.9)}.hint-section{text-align:center;margin-bottom:20px}.hint-image{font-size:4rem;margin-bottom:10px}.hint-text{color:rgba(255,255,255,.6);font-size:.9rem}.actions{display:flex;justify-content:center;gap:15px;flex-wrap:wrap}.btn{padding:12px 30px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .3s;color:#fff}.btn-check{background:linear-gradient(135deg,#27ae60,#2ecc71)}.btn-hint{background:linear-gradient(135deg,#f39c12,#e67e22)}.btn-clear{background:linear-gradient(135deg,#95a5a6,#7f8c8d)}.btn-next{background:linear-gradient(135deg,#3498db,#2980b9)}.btn:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(0,0,0,.3)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.feedback{text-align:center;padding:20px;border-radius:16px;margin-bottom:20px;display:none;animation:fadeIn .3s}.feedback.show{display:block}.feedback.success{background:rgba(39,174,96,.2);border:2px solid #27ae60}.feedback.error{background:rgba(231,76,60,.2);border:2px solid #e74c3c}.feedback-icon{font-size:3rem;margin-bottom:10px}.feedback-text{font-size:1.2rem}.progress-container{margin-bottom:20px}.progress-bar{height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(90deg,#f39c12,#e74c3c);border-radius:4px;transition:width .5s}.progress-text{text-align:center;margin-top:8px;font-size:.85rem;color:rgba(255,255,255,.6)}.medals-container{display:flex;justify-content:center;gap:10px;margin:20px 0}.medal{font-size:2rem;opacity:.3;transition:all .3s}.medal.earned{opacity:1;animation:bounce .5s}.results-screen{display:none;text-align:center;padding:40px}.results-screen.active{display:block}.results-title{font-size:2rem;margin-bottom:20px;background:linear-gradient(135deg,#f39c12,#e74c3c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.results-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;max-width:400px;margin:0 auto 30px}.result-item{background:rgba(255,255,255,.1);padding:20px;border-radius:16px}.result-value{font-size:2rem;font-weight:700;color:#f39c12}.result-label{font-size:.8rem;color:rgba(255,255,255,.6)}@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}.shake{animation:shake .3s}@media (max-width:600px){.header h1{font-size:1.5rem}.sentence-display{padding:20px}.word-slot{padding:8px 12px;font-size:.9rem;min-width:60px}.word-card{padding:8px 14px;font-size:.9rem}.stats-bar{gap:10px}.stat{padding:8px 12px;min-width:60px}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="container"> <div class="header"> <h1>📝 Jogo das Frases</h1> <p>Organize as palavras para formar frases corretas!</p> </div> <div class="stats-bar"> <div class="stat"> <div class="stat-value" id="score">0</div> <div class="stat-label">Pontos</div> </div> <div class="stat"> <div class="stat-value" id="level">1</div> <div class="stat-label">Nível</div> </div> <div class="stat"> <div class="stat-value" id="streak">0</div> <div class="stat-label">Sequência</div> </div> <div class="stat"> <div class="stat-value" id="hints">3</div> <div class="stat-label">Dicas</div> </div> </div> <div class="level-selection" id="levelSelection"> <h2 style="margin-bottom:30px">Escolha o Nível</h2> <button class="level-btn easy" onclick="startGame('easy')"> 🌱 Fácil <small>Frases simples com 3-4 palavras</small> </button> <button class="level-btn medium" onclick="startGame('medium')"> 🌿 Médio <small>Frases com 5-6 palavras</small> </button> <button class="level-btn hard" onclick="startGame('hard')"> 🌳 Difícil <small>Frases complexas com 7+ palavras</small> </button> <div class="medals-container" style="margin-top:30px"> <span class="medal" id="medal1" title="Mestre das Frases Simples">🥉</span> <span class="medal" id="medal2" title="Construtor de Frases">🥈</span> <span class="medal" id="medal3" title="Gênio da Gramática">🥇</span> <span class="medal" id="medal4" title="Poeta das Palavras">🏆</span> <span class="medal" id="medal5" title="Lenda da Linguagem">👑</span> </div> </div> <div class="game-area" id="gameArea"> <div class="progress-container"> <div class="progress-bar"> <div class="progress-fill" id="progressFill" style="width:0%"></div> </div> <div class="progress-text">Frase <span id="currentSentence">1</span> de <span id="totalSentences">10</span></div> </div> <div class="hint-section"> <div class="hint-image" id="hintImage">🏠</div> <div class="hint-text" id="hintText">Dica: Algo sobre casa</div> </div> <div class="sentence-display" id="sentenceDisplay"> </div> <div class="feedback" id="feedback"> <div class="feedback-icon" id="feedbackIcon">✅</div> <div class="feedback-text" id="feedbackText">Muito bem!</div> </div> <div class="word-bank"> <h3>Palavras Disponíveis</h3> <div class="words-container" id="wordsContainer"> </div> </div> <div class="actions"> <button class="btn btn-hint" id="btnHint" onclick="useHint()"> 💡 Dica </button> <button class="btn btn-clear" onclick="clearSentence()"> 🔄 Limpar </button> <button class="btn btn-check" id="btnCheck" onclick="checkSentence()"> ✓ Verificar </button> <button class="btn btn-next" id="btnNext" onclick="nextSentence()" style="display:none"> Próxima → </button> </div> </div> <div class="results-screen" id="resultsScreen"> <div class="results-title">🎉 Parabéns!</div> <p style="margin-bottom:20px;color:rgba(255,255,255,.7)">Você completou o desafio!</p> <div class="results-stats"> <div class="result-item"> <div class="result-value" id="finalScore">0</div> <div class="result-label">Pontos Totais</div> </div> <div class="result-item"> <div class="result-value" id="finalCorrect">0</div> <div class="result-label">Frases Corretas</div> </div> <div class="result-item"> <div class="result-value" id="finalStreak">0</div> <div class="result-label">Maior Sequência</div> </div> <div class="result-item"> <div class="result-value" id="finalLevel">1</div> <div class="result-label">Nível Alcançado</div> </div> </div> <div class="medals-container"> <span class="medal" id="resultMedal1">🥉</span> <span class="medal" id="resultMedal2">🥈</span> <span class="medal" id="resultMedal3">🥇</span> <span class="medal" id="resultMedal4">🏆</span> <span class="medal" id="resultMedal5">👑</span> </div> <div class="actions" style="margin-top:30px"> <button class="btn btn-check" onclick="restartGame()"> 🔄 Jogar Novamente </button> <button class="btn btn-next" onclick="backToMenu()"> 🏠 Menu Principal </button> </div> </div> </div> <script> // Sentence Database
         const sentences = {
             easy: [
-                { words: ['O', 'gato', 'dorme.'], hint: '😺', hintText: 'Um animal de estimaçêo' },
+                { words: ['O', 'gato', 'dorme.'], hint: '😺', hintText: 'Um animal de estimação' },
                 { words: ['A', 'menina', 'brinca.'], hint: '👧', hintText: 'Uma criança se diverte' },
                 { words: ['O', 'sol', 'brilha.'], hint: '☀️', hintText: 'Algo no céu' },
                 { words: ['A', 'flor', 'é', 'bonita.'], hint: '🌸', hintText: 'Uma planta colorida' },
@@ -615,12 +48,12 @@
             medium: [
                 { words: ['O', 'gato', 'preto', 'dorme', 'no', 'sofá.'], hint: '🛋️', hintText: 'Animal descansando em móvel' },
                 { words: ['A', 'menina', 'brinca', 'com', 'sua', 'boneca.'], hint: '🎀', hintText: 'Criança com brinquedo' },
-                { words: ['O', 'sol', 'brilha', 'forte', 'no', 'verêo.'], hint: '🌞', hintText: 'Estaçêo quente' },
+                { words: ['O', 'sol', 'brilha', 'forte', 'no', 'verão.'], hint: '🌞', hintText: 'Estação quente' },
                 { words: ['Os', 'pássaros', 'cantam', 'pela', 'manhê', 'cedo.'], hint: '🌅', hintText: 'Sons ao amanhecer' },
                 { words: ['A', 'professora', 'ensina', 'na', 'escola', 'hoje.'], hint: '🏫', hintText: 'Alguém no trabalho' },
                 { words: ['O', 'cachorro', 'corre', 'atrás', 'da', 'bola.'], hint: '⚽', hintText: 'Animal brincando' },
-                { words: ['As', 'crianças', 'brincam', 'no', 'parque', 'juntas.'], hint: '🛝', hintText: 'Diversêo ao ar livre' },
-                { words: ['Meu', 'irmêo', 'estuda', 'matemática', 'todos', 'dias.'], hint: '📚', hintText: 'Alguém aprendendo' },
+                { words: ['As', 'crianças', 'brincam', 'no', 'parque', 'juntas.'], hint: '🛝', hintText: 'Diversão ao ar livre' },
+                { words: ['Meu', 'irmão', 'estuda', 'matemática', 'todos', 'dias.'], hint: '📚', hintText: 'Alguém aprendendo' },
                 { words: ['A', 'borboleta', 'voa', 'entre', 'as', 'flores.'], hint: '🦋', hintText: 'Inseto colorido' },
                 { words: ['O', 'vovô', 'conta', 'histórias', 'muito', 'legais.'], hint: '👴', hintText: 'Familiar mais velho' },
             ],
@@ -630,7 +63,7 @@
                 { words: ['Os', 'pássaros', 'coloridos', 'cantam', 'alegremente', 'pela', 'manhê', 'cedo.'], hint: '🎵', hintText: 'Sons da natureza ao amanhecer' },
                 { words: ['A', 'professora', 'gentil', 'ensina', 'matemática', 'na', 'escola', 'hoje.'], hint: '➕', hintText: 'Aprendendo números na escola' },
                 { words: ['Minha', 'avó', 'querida', 'faz', 'bolo', 'delicioso', 'todo', 'domingo.'], hint: '🎂', hintText: 'Doce feito com amor' },
-                { words: ['As', 'crianças', 'alegres', 'brincam', 'juntas', 'no', 'parque', 'verde.'], hint: '🌳', hintText: 'Diversêo ao ar livre' },
+                { words: ['As', 'crianças', 'alegres', 'brincam', 'juntas', 'no', 'parque', 'verde.'], hint: '🌳', hintText: 'Diversão ao ar livre' },
                 { words: ['O', 'cachorro', 'marrom', 'corre', 'muito', 'rápido', 'atrás', 'da', 'bola.'], hint: '🏃‍♂️', hintText: 'Animal veloz brincando' },
                 { words: ['A', 'linda', 'borboleta', 'azul', 'voa', 'suavemente', 'entre', 'as', 'flores.'], hint: '💐', hintText: 'Inseto no jardim' },
             ]
@@ -958,7 +391,7 @@
 
                 feedback.className = 'feedback error show';
                 icon.textContent = '🤔';
-                text.textContent = 'Tente novamente! Algumas palavras estêo fora de ordem.';
+                text.textContent = 'Tente novamente! Algumas palavras estão fora de ordem.';
 
                 // Shake incorrect words
                 const slots = document.querySelectorAll('.word-slot');
@@ -1020,7 +453,45 @@
         }
 
         // Initialize
-        loadProgress();
-    </script>
-</body>
-</html>
+        loadProgress(); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

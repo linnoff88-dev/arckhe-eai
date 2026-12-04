@@ -1,671 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trilha Matemática - EAI</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            min-height: 100vh;
-            color: white;
-            overflow-x: hidden;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        /* Header */
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .header h1 {
-            font-size: 2rem;
-            background: linear-gradient(135deg, #00bcd4, #4caf50);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 10px;
-        }
-
-        .header p {
-            color: rgba(255,255,255,0.7);
-            font-size: 0.9rem;
-        }
-
-        /* Stats Bar */
-        .stats-bar {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-
-        .stat {
-            background: rgba(255,255,255,0.1);
-            padding: 10px 15px;
-            border-radius: 12px;
-            text-align: center;
-            min-width: 70px;
-        }
-
-        .stat-value {
-            font-size: 1.3rem;
-            font-weight: bold;
-            color: #00bcd4;
-        }
-
-        .stat-label {
-            font-size: 0.65rem;
-            color: rgba(255,255,255,0.6);
-            text-transform: uppercase;
-        }
-
-        /* Level Selection */
-        .level-selection {
-            text-align: center;
-            padding: 40px;
-        }
-
-        .level-btn {
-            display: block;
-            width: 100%;
-            max-width: 300px;
-            margin: 15px auto;
-            padding: 20px;
-            border: none;
-            border-radius: 16px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            color: white;
-        }
-
-        .level-btn.easy {
-            background: linear-gradient(135deg, #4caf50, #8bc34a);
-        }
-
-        .level-btn.medium {
-            background: linear-gradient(135deg, #ff9800, #ffc107);
-        }
-
-        .level-btn.hard {
-            background: linear-gradient(135deg, #f44336, #e91e63);
-        }
-
-        .level-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        .level-btn small {
-            display: block;
-            font-weight: normal;
-            font-size: 0.8rem;
-            opacity: 0.8;
-            margin-top: 5px;
-        }
-
-        /* Game Area */
-        .game-area {
-            display: none;
-        }
-
-        .game-area.active {
-            display: block;
-        }
-
-        /* Board */
-        .board-container {
-            background: rgba(255,255,255,0.05);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 20px;
-            overflow-x: auto;
-        }
-
-        .board {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            justify-content: center;
-            min-width: 320px;
-        }
-
-        .cell {
-            width: 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            font-weight: bold;
-            font-size: 0.9rem;
-            background: rgba(255,255,255,0.1);
-            position: relative;
-            transition: all 0.3s;
-        }
-
-        .cell.start {
-            background: linear-gradient(135deg, #4caf50, #8bc34a);
-        }
-
-        .cell.finish {
-            background: linear-gradient(135deg, #ffc107, #ff9800);
-        }
-
-        .cell.special {
-            background: linear-gradient(135deg, #9c27b0, #673ab7);
-        }
-
-        .cell.trap {
-            background: linear-gradient(135deg, #f44336, #e91e63);
-        }
-
-        .cell.current {
-            box-shadow: 0 0 20px rgba(0, 188, 212, 0.8);
-            transform: scale(1.1);
-            z-index: 10;
-        }
-
-        .cell .player {
-            position: absolute;
-            font-size: 1.5rem;
-            animation: bounce 0.5s ease;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        /* Dice */
-        .dice-area {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .dice {
-            width: 80px;
-            height: 80px;
-            background: white;
-            border-radius: 16px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.5rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            color: #333;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-        }
-
-        .dice:hover {
-            transform: scale(1.1);
-        }
-
-        .dice.rolling {
-            animation: roll 0.5s ease-in-out;
-        }
-
-        @keyframes roll {
-            0% { transform: rotate(0deg) scale(1); }
-            25% { transform: rotate(90deg) scale(1.2); }
-            50% { transform: rotate(180deg) scale(1); }
-            75% { transform: rotate(270deg) scale(1.2); }
-            100% { transform: rotate(360deg) scale(1); }
-        }
-
-        .dice-result {
-            margin-top: 10px;
-            font-size: 1.2rem;
-            color: #00bcd4;
-        }
-
-        /* Challenge Modal */
-        .challenge {
-            background: rgba(255,255,255,0.1);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 20px;
-            text-align: center;
-            display: none;
-        }
-
-        .challenge.active {
-            display: block;
-            animation: fadeIn 0.3s;
-        }
-
-        .challenge-type {
-            display: inline-block;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            margin-bottom: 15px;
-        }
-
-        .challenge-type.addition {
-            background: rgba(76, 175, 80, 0.3);
-            color: #4caf50;
-        }
-
-        .challenge-type.subtraction {
-            background: rgba(33, 150, 243, 0.3);
-            color: #2196f3;
-        }
-
-        .challenge-type.multiplication {
-            background: rgba(255, 152, 0, 0.3);
-            color: #ff9800;
-        }
-
-        .challenge-question {
-            font-size: 2.5rem;
-            font-weight: bold;
-            margin-bottom: 20px;
-            color: #00bcd4;
-        }
-
-        .challenge-options {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            max-width: 300px;
-            margin: 0 auto;
-        }
-
-        .challenge-option {
-            padding: 15px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1.3rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            background: rgba(255,255,255,0.1);
-            color: white;
-        }
-
-        .challenge-option:hover {
-            background: rgba(255,255,255,0.2);
-            transform: scale(1.05);
-        }
-
-        .challenge-option.correct {
-            background: linear-gradient(135deg, #4caf50, #8bc34a);
-            animation: pulse 0.3s;
-        }
-
-        .challenge-option.wrong {
-            background: linear-gradient(135deg, #f44336, #e91e63);
-            animation: shake 0.3s;
-        }
-
-        /* Feedback */
-        .feedback {
-            text-align: center;
-            padding: 15px;
-            border-radius: 12px;
-            margin-bottom: 15px;
-            display: none;
-        }
-
-        .feedback.show {
-            display: block;
-            animation: fadeIn 0.3s;
-        }
-
-        .feedback.success {
-            background: rgba(76, 175, 80, 0.2);
-            color: #4caf50;
-        }
-
-        .feedback.error {
-            background: rgba(244, 67, 54, 0.2);
-            color: #f44336;
-        }
-
-        /* Actions */
-        .actions {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 12px 25px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            color: white;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #00bcd4, #4caf50);
-        }
-
-        .btn-secondary {
-            background: rgba(255,255,255,0.2);
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* Legend */
-        .legend {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-            font-size: 0.8rem;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .legend-color {
-            width: 20px;
-            height: 20px;
-            border-radius: 5px;
-        }
-
-        /* Win Screen */
-        .win-screen {
-            display: none;
-            text-align: center;
-            padding: 40px;
-        }
-
-        .win-screen.active {
-            display: block;
-            animation: fadeIn 0.5s;
-        }
-
-        .win-title {
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            background: linear-gradient(135deg, #ffc107, #ff9800);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .win-stats {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            max-width: 400px;
-            margin: 0 auto 30px;
-        }
-
-        .win-stat {
-            background: rgba(255,255,255,0.1);
-            padding: 20px;
-            border-radius: 16px;
-        }
-
-        .win-stat-value {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #00bcd4;
-        }
-
-        .win-stat-label {
-            font-size: 0.8rem;
-            color: rgba(255,255,255,0.6);
-        }
-
-        /* Medals */
-        .medals-container {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin: 20px 0;
-        }
-
-        .medal {
-            font-size: 2rem;
-            opacity: 0.3;
-            transition: all 0.3s;
-        }
-
-        .medal.earned {
-            opacity: 1;
-            animation: bounce 0.5s;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .header h1 {
-                font-size: 1.5rem;
-            }
-
-            .cell {
-                width: 40px;
-                height: 40px;
-                font-size: 0.75rem;
-            }
-
-            .dice {
-                width: 60px;
-                height: 60px;
-                font-size: 2rem;
-            }
-
-            .challenge-question {
-                font-size: 2rem;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>🎲 Trilha Matemática</h1>
-            <p>Resolva desafios para avançar na trilha!</p>
-        </div>
-
-        <!-- Stats Bar -->
-        <div class="stats-bar">
-            <div class="stat">
-                <div class="stat-value" id="score">0</div>
-                <div class="stat-label">Pontos</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="position">1</div>
-                <div class="stat-label">Posiçêo</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="correct">0</div>
-                <div class="stat-label">Acertos</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="streak">0</div>
-                <div class="stat-label">Sequência</div>
-            </div>
-        </div>
-
-        <!-- Level Selection -->
-        <div class="level-selection" id="levelSelection">
-            <h2 style="margin-bottom: 30px;">Escolha o Nível</h2>
-
-            <button class="level-btn easy" onclick="startGame('easy')">
-                🌟 Fácil
-                <small>Soma e subtraçêo até 20 (1º ano)</small>
-            </button>
-
-            <button class="level-btn medium" onclick="startGame('medium')">
-                ⭐ Médio
-                <small>Operações até 100 (2º ano)</small>
-            </button>
-
-            <button class="level-btn hard" onclick="startGame('hard')">
-                💫 Difícil
-                <small>Multiplicaçêo incluída (3º ano)</small>
-            </button>
-
-            <div class="medals-container" style="margin-top: 30px;">
-                <span class="medal" id="medal1" title="Primeira Vitória">🥉</span>
-                <span class="medal" id="medal2" title="5 Vitórias">🥈</span>
-                <span class="medal" id="medal3" title="10 Vitórias">🥇</span>
-                <span class="medal" id="medal4" title="Mestre da Trilha">🏆</span>
-                <span class="medal" id="medal5" title="Lenda Matemática">👑</span>
-            </div>
-        </div>
-
-        <!-- Game Area -->
-        <div class="game-area" id="gameArea">
-            <!-- Legend -->
-            <div class="legend">
-                <div class="legend-item">
-                    <div class="legend-color" style="background: linear-gradient(135deg, #4caf50, #8bc34a);"></div>
-                    <span>Início</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: linear-gradient(135deg, #ffc107, #ff9800);"></div>
-                    <span>Chegada</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: linear-gradient(135deg, #9c27b0, #673ab7);"></div>
-                    <span>Bônus</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: linear-gradient(135deg, #f44336, #e91e63);"></div>
-                    <span>Armadilha</span>
-                </div>
-            </div>
-
-            <!-- Board -->
-            <div class="board-container">
-                <div class="board" id="board">
-                    <!-- Cells will be generated -->
-                </div>
-            </div>
-
-            <!-- Dice Area -->
-            <div class="dice-area">
-                <div class="dice" id="dice" onclick="rollDice()">🎲</div>
-                <div class="dice-result" id="diceResult">Clique no dado para jogar!</div>
-            </div>
-
-            <!-- Challenge -->
-            <div class="challenge" id="challenge">
-                <div class="challenge-type" id="challengeType">Adiçêo</div>
-                <div class="challenge-question" id="challengeQuestion">5 + 3 = ?</div>
-                <div class="challenge-options" id="challengeOptions">
-                    <!-- Options will be generated -->
-                </div>
-            </div>
-
-            <!-- Feedback -->
-            <div class="feedback" id="feedback">
-                <span id="feedbackText"></span>
-            </div>
-
-            <!-- Actions -->
-            <div class="actions">
-                <button class="btn btn-secondary" onclick="backToMenu()">
-                    🏠 Menu
-                </button>
-                <button class="btn btn-primary" onclick="restartGame()">
-                    🔄 Reiniciar
-                </button>
-            </div>
-        </div>
-
-        <!-- Win Screen -->
-        <div class="win-screen" id="winScreen">
-            <div class="win-title">🎉 Parabéns!</div>
-            <p style="margin-bottom: 20px; color: rgba(255,255,255,0.7);">Você completou a trilha!</p>
-
-            <div class="win-stats">
-                <div class="win-stat">
-                    <div class="win-stat-value" id="finalScore">0</div>
-                    <div class="win-stat-label">Pontos</div>
-                </div>
-                <div class="win-stat">
-                    <div class="win-stat-value" id="finalCorrect">0</div>
-                    <div class="win-stat-label">Acertos</div>
-                </div>
-                <div class="win-stat">
-                    <div class="win-stat-value" id="finalStreak">0</div>
-                    <div class="win-stat-label">Maior Sequência</div>
-                </div>
-                <div class="win-stat">
-                    <div class="win-stat-value" id="finalTurns">0</div>
-                    <div class="win-stat-label">Jogadas</div>
-                </div>
-            </div>
-
-            <div class="medals-container">
-                <span class="medal" id="resultMedal1">🥉</span>
-                <span class="medal" id="resultMedal2">🥈</span>
-                <span class="medal" id="resultMedal3">🥇</span>
-                <span class="medal" id="resultMedal4">🏆</span>
-                <span class="medal" id="resultMedal5">👑</span>
-            </div>
-
-            <div class="actions" style="margin-top: 30px;">
-                <button class="btn btn-primary" onclick="restartGame()">
-                    🔄 Jogar Novamente
-                </button>
-                <button class="btn btn-secondary" onclick="backToMenu()">
-                    🏠 Menu Principal
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Game configuration
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Trilha Matemática - EAI</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#1a1a2e 0,#16213e 50%,#0f3460 100%);min-height:100vh;color:#fff;overflow-x:hidden}.container{max-width:900px;margin:0 auto;padding:20px}.header{text-align:center;margin-bottom:20px}.header h1{font-size:2rem;background:linear-gradient(135deg,#00bcd4,#4caf50);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}.header p{color:rgba(255,255,255,.7);font-size:.9rem}.stats-bar{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}.stat{background:rgba(255,255,255,.1);padding:10px 15px;border-radius:12px;text-align:center;min-width:70px}.stat-value{font-size:1.3rem;font-weight:700;color:#00bcd4}.stat-label{font-size:.65rem;color:rgba(255,255,255,.6);text-transform:uppercase}.level-selection{text-align:center;padding:40px}.level-btn{display:block;width:100%;max-width:300px;margin:15px auto;padding:20px;border:none;border-radius:16px;font-size:1.2rem;font-weight:700;cursor:pointer;transition:all .3s;color:#fff}.level-btn.easy{background:linear-gradient(135deg,#4caf50,#8bc34a)}.level-btn.medium{background:linear-gradient(135deg,#ff9800,#ffc107)}.level-btn.hard{background:linear-gradient(135deg,#f44336,#e91e63)}.level-btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.3)}.level-btn small{display:block;font-weight:400;font-size:.8rem;opacity:.8;margin-top:5px}.game-area{display:none}.game-area.active{display:block}.board-container{background:rgba(255,255,255,.05);border-radius:20px;padding:20px;margin-bottom:20px;overflow-x:auto}.board{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-width:320px}.cell{width:50px;height:50px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:700;font-size:.9rem;background:rgba(255,255,255,.1);position:relative;transition:all .3s}.cell.start{background:linear-gradient(135deg,#4caf50,#8bc34a)}.cell.finish{background:linear-gradient(135deg,#ffc107,#ff9800)}.cell.special{background:linear-gradient(135deg,#9c27b0,#673ab7)}.cell.trap{background:linear-gradient(135deg,#f44336,#e91e63)}.cell.current{box-shadow:0 0 20px rgba(0,188,212,.8);transform:scale(1.1);z-index:10}.cell .player{position:absolute;font-size:1.5rem;animation:bounce .5s ease}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}.dice-area{text-align:center;margin-bottom:20px}.dice{width:80px;height:80px;background:#fff;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:2.5rem;cursor:pointer;transition:all .3s;color:#333;box-shadow:0 5px 20px rgba(0,0,0,.3)}.dice:hover{transform:scale(1.1)}.dice.rolling{animation:roll .5s ease-in-out}@keyframes roll{0%{transform:rotate(0) scale(1)}25%{transform:rotate(90deg) scale(1.2)}50%{transform:rotate(180deg) scale(1)}75%{transform:rotate(270deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}.dice-result{margin-top:10px;font-size:1.2rem;color:#00bcd4}.challenge{background:rgba(255,255,255,.1);border-radius:20px;padding:30px;margin-bottom:20px;text-align:center;display:none}.challenge.active{display:block;animation:fadeIn .3s}.challenge-type{display:inline-block;padding:5px 15px;border-radius:20px;font-size:.8rem;margin-bottom:15px}.challenge-type.addition{background:rgba(76,175,80,.3);color:#4caf50}.challenge-type.subtraction{background:rgba(33,150,243,.3);color:#2196f3}.challenge-type.multiplication{background:rgba(255,152,0,.3);color:#ff9800}.challenge-question{font-size:2.5rem;font-weight:700;margin-bottom:20px;color:#00bcd4}.challenge-options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:300px;margin:0 auto}.challenge-option{padding:15px;border:none;border-radius:12px;font-size:1.3rem;font-weight:700;cursor:pointer;transition:all .3s;background:rgba(255,255,255,.1);color:#fff}.challenge-option:hover{background:rgba(255,255,255,.2);transform:scale(1.05)}.challenge-option.correct{background:linear-gradient(135deg,#4caf50,#8bc34a);animation:pulse .3s}.challenge-option.wrong{background:linear-gradient(135deg,#f44336,#e91e63);animation:shake .3s}.feedback{text-align:center;padding:15px;border-radius:12px;margin-bottom:15px;display:none}.feedback.show{display:block;animation:fadeIn .3s}.feedback.success{background:rgba(76,175,80,.2);color:#4caf50}.feedback.error{background:rgba(244,67,54,.2);color:#f44336}.actions{display:flex;justify-content:center;gap:15px;flex-wrap:wrap}.btn{padding:12px 25px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .3s;color:#fff}.btn-primary{background:linear-gradient(135deg,#00bcd4,#4caf50)}.btn-secondary{background:rgba(255,255,255,.2)}.btn:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(0,0,0,.3)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.legend{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin-bottom:20px;font-size:.8rem}.legend-item{display:flex;align-items:center;gap:5px}.legend-color{width:20px;height:20px;border-radius:5px}.win-screen{display:none;text-align:center;padding:40px}.win-screen.active{display:block;animation:fadeIn .5s}.win-title{font-size:2.5rem;margin-bottom:20px;background:linear-gradient(135deg,#ffc107,#ff9800);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.win-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;max-width:400px;margin:0 auto 30px}.win-stat{background:rgba(255,255,255,.1);padding:20px;border-radius:16px}.win-stat-value{font-size:2rem;font-weight:700;color:#00bcd4}.win-stat-label{font-size:.8rem;color:rgba(255,255,255,.6)}.medals-container{display:flex;justify-content:center;gap:10px;margin:20px 0}.medal{font-size:2rem;opacity:.3;transition:all .3s}.medal.earned{opacity:1;animation:bounce .5s}@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}@media (max-width:600px){.header h1{font-size:1.5rem}.cell{width:40px;height:40px;font-size:.75rem}.dice{width:60px;height:60px;font-size:2rem}.challenge-question{font-size:2rem}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="container"> <div class="header"> <h1>🎲 Trilha Matemática</h1> <p>Resolva desafios para avançar na trilha!</p> </div> <div class="stats-bar"> <div class="stat"> <div class="stat-value" id="score">0</div> <div class="stat-label">Pontos</div> </div> <div class="stat"> <div class="stat-value" id="position">1</div> <div class="stat-label">Posição</div> </div> <div class="stat"> <div class="stat-value" id="correct">0</div> <div class="stat-label">Acertos</div> </div> <div class="stat"> <div class="stat-value" id="streak">0</div> <div class="stat-label">Sequência</div> </div> </div> <div class="level-selection" id="levelSelection"> <h2 style="margin-bottom:30px">Escolha o Nível</h2> <button class="level-btn easy" onclick="startGame('easy')"> 🌟 Fácil <small>Soma e subtração até 20 (1º ano)</small> </button> <button class="level-btn medium" onclick="startGame('medium')"> ⭐ Médio <small>Operações até 100 (2º ano)</small> </button> <button class="level-btn hard" onclick="startGame('hard')"> 💫 Difícil <small>Multiplicação incluída (3º ano)</small> </button> <div class="medals-container" style="margin-top:30px"> <span class="medal" id="medal1" title="Primeira Vitória">🥉</span> <span class="medal" id="medal2" title="5 Vitórias">🥈</span> <span class="medal" id="medal3" title="10 Vitórias">🥇</span> <span class="medal" id="medal4" title="Mestre da Trilha">🏆</span> <span class="medal" id="medal5" title="Lenda Matemática">👑</span> </div> </div> <div class="game-area" id="gameArea"> <div class="legend"> <div class="legend-item"> <div class="legend-color" style="background:linear-gradient(135deg,#4caf50,#8bc34a)"></div> <span>Início</span> </div> <div class="legend-item"> <div class="legend-color" style="background:linear-gradient(135deg,#ffc107,#ff9800)"></div> <span>Chegada</span> </div> <div class="legend-item"> <div class="legend-color" style="background:linear-gradient(135deg,#9c27b0,#673ab7)"></div> <span>Bônus</span> </div> <div class="legend-item"> <div class="legend-color" style="background:linear-gradient(135deg,#f44336,#e91e63)"></div> <span>Armadilha</span> </div> </div> <div class="board-container"> <div class="board" id="board"> </div> </div> <div class="dice-area"> <div class="dice" id="dice" onclick="rollDice()">🎲</div> <div class="dice-result" id="diceResult">Clique no dado para jogar!</div> </div> <div class="challenge" id="challenge"> <div class="challenge-type" id="challengeType">Adição</div> <div class="challenge-question" id="challengeQuestion">5 + 3 = ?</div> <div class="challenge-options" id="challengeOptions"> </div> </div> <div class="feedback" id="feedback"> <span id="feedbackText"></span> </div> <div class="actions"> <button class="btn btn-secondary" onclick="backToMenu()"> 🏠 Menu </button> <button class="btn btn-primary" onclick="restartGame()"> 🔄 Reiniciar </button> </div> </div> <div class="win-screen" id="winScreen"> <div class="win-title">🎉 Parabéns!</div> <p style="margin-bottom:20px;color:rgba(255,255,255,.7)">Você completou a trilha!</p> <div class="win-stats"> <div class="win-stat"> <div class="win-stat-value" id="finalScore">0</div> <div class="win-stat-label">Pontos</div> </div> <div class="win-stat"> <div class="win-stat-value" id="finalCorrect">0</div> <div class="win-stat-label">Acertos</div> </div> <div class="win-stat"> <div class="win-stat-value" id="finalStreak">0</div> <div class="win-stat-label">Maior Sequência</div> </div> <div class="win-stat"> <div class="win-stat-value" id="finalTurns">0</div> <div class="win-stat-label">Jogadas</div> </div> </div> <div class="medals-container"> <span class="medal" id="resultMedal1">🥉</span> <span class="medal" id="resultMedal2">🥈</span> <span class="medal" id="resultMedal3">🥇</span> <span class="medal" id="resultMedal4">🏆</span> <span class="medal" id="resultMedal5">👑</span> </div> <div class="actions" style="margin-top:30px"> <button class="btn btn-primary" onclick="restartGame()"> 🔄 Jogar Novamente </button> <button class="btn btn-secondary" onclick="backToMenu()"> 🏠 Menu Principal </button> </div> </div> </div> <script> // Game configuration
         const BOARD_SIZE = 25;
         const SPECIAL_CELLS = [5, 10, 15, 20]; // Bonus cells
         const TRAP_CELLS = [7, 13, 18, 22]; // Trap cells
@@ -947,8 +311,8 @@
             const problem = generateProblem();
 
             document.getElementById('challengeType').textContent =
-                problem.type === 'addition' ? 'Adiçêo' :
-                (problem.type === 'subtraction' ? 'Subtraçêo' : 'Multiplicaçêo');
+                problem.type === 'addition' ? 'Adição' :
+                (problem.type === 'subtraction' ? 'Subtração' : 'Multiplicação');
             document.getElementById('challengeType').className = `challenge-type ${problem.type}`;
             document.getElementById('challengeQuestion').textContent = problem.question;
 
@@ -1103,7 +467,45 @@
         }
 
         // Initialize
-        loadProgress();
-    </script>
-</body>
-</html>
+        loadProgress(); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

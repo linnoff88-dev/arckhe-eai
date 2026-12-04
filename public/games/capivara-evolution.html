@@ -1,1189 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Capivara Evolution - EAI Games</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background: linear-gradient(135deg, #1a472a 0%, #2d5a3d 50%, #1a472a 100%);
-            min-height: 100vh;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden;
-        }
-
-        /* ===== TELA DE TÍTULO ===== */
-        #title-screen {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(135deg, #0d2818 0%, #1a472a 50%, #2d5a3d 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        .title-capivara {
-            font-size: 120px;
-            animation: bounce 2s ease-in-out infinite;
-            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
-        }
-
-        .game-title {
-            font-size: 48px;
-            font-weight: bold;
-            background: linear-gradient(135deg, #ffd700, #ff8c00, #ffd700);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: none;
-            margin: 20px 0;
-            text-align: center;
-        }
-
-        .game-subtitle {
-            color: #8fbc8f;
-            font-size: 18px;
-            margin-bottom: 40px;
-        }
-
-        .title-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .title-btn {
-            padding: 15px 60px;
-            font-size: 20px;
-            font-weight: bold;
-            border: none;
-            border-radius: 30px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .btn-play {
-            background: linear-gradient(135deg, #4CAF50, #8BC34A);
-            color: white;
-            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5);
-        }
-
-        .btn-play:hover {
-            transform: scale(1.1);
-            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.7);
-        }
-
-        .btn-instructions {
-            background: linear-gradient(135deg, #2196F3, #03A9F4);
-            color: white;
-            box-shadow: 0 5px 20px rgba(33, 150, 243, 0.5);
-        }
-
-        .btn-instructions:hover {
-            transform: scale(1.05);
-        }
-
-        .version-info {
-            position: absolute;
-            bottom: 20px;
-            color: rgba(255,255,255,0.3);
-            font-size: 12px;
-        }
-
-        /* ===== MODAL DE INSTRUÇÕES ===== */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.85);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-            padding: 20px;
-        }
-
-        .modal-content {
-            background: linear-gradient(135deg, #1a472a, #2d5a3d);
-            border-radius: 20px;
-            padding: 30px;
-            max-width: 700px;
-            max-height: 85vh;
-            overflow-y: auto;
-            border: 3px solid #4CAF50;
-            box-shadow: 0 0 50px rgba(76, 175, 80, 0.5);
-        }
-
-        .modal-title {
-            font-size: 28px;
-            color: #ffd700;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .modal-section {
-            margin-bottom: 20px;
-        }
-
-        .modal-section h3 {
-            color: #8BC34A;
-            font-size: 18px;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .modal-section p, .modal-section li {
-            color: #c8e6c9;
-            line-height: 1.6;
-        }
-
-        .modal-section ul {
-            list-style: none;
-            padding-left: 10px;
-        }
-
-        .modal-section li::before {
-            content: "🍃 ";
-        }
-
-        .close-modal {
-            display: block;
-            margin: 20px auto 0;
-            padding: 12px 40px;
-            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
-            color: white;
-            border: none;
-            border-radius: 25px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-
-        .close-modal:hover {
-            transform: scale(1.05);
-        }
-
-        /* ===== SELEÇêO DE MUNDO ===== */
-        #world-select {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #415a77 100%);
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 900;
-            padding: 20px;
-        }
-
-        .world-title {
-            font-size: 36px;
-            color: #ffd700;
-            margin-bottom: 30px;
-        }
-
-        .worlds-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            max-width: 800px;
-        }
-
-        .world-portal {
-            width: 150px;
-            height: 180px;
-            border-radius: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            border: 3px solid transparent;
-            position: relative;
-        }
-
-        .world-portal.locked {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .world-portal.locked::after {
-            content: "🔒";
-            position: absolute;
-            font-size: 40px;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        .world-portal:not(.locked):hover {
-            transform: scale(1.1);
-            border-color: #ffd700;
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
-        }
-
-        .world-icon {
-            font-size: 50px;
-            margin-bottom: 10px;
-        }
-
-        .world-name {
-            color: white;
-            font-weight: bold;
-            font-size: 14px;
-            text-align: center;
-        }
-
-        .world-level {
-            color: rgba(255,255,255,0.6);
-            font-size: 11px;
-            margin-top: 5px;
-        }
-
-        .world-1 { background: linear-gradient(135deg, #228B22, #32CD32); }
-        .world-2 { background: linear-gradient(135deg, #FFD700, #FFA500); }
-        .world-3 { background: linear-gradient(135deg, #4169E1, #1E90FF); }
-        .world-4 { background: linear-gradient(135deg, #8B4513, #D2691E); }
-        .world-5 { background: linear-gradient(135deg, #9400D3, #FF1493); }
-
-        .back-btn {
-            margin-top: 30px;
-            padding: 12px 40px;
-            background: rgba(255,255,255,0.1);
-            color: white;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 25px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .back-btn:hover {
-            background: rgba(255,255,255,0.2);
-        }
-
-        /* ===== LOJA ===== */
-        #shop-screen {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(135deg, #2c1810 0%, #4a2c17 50%, #2c1810 100%);
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            z-index: 850;
-            padding: 20px;
-            overflow-y: auto;
-        }
-
-        .shop-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            max-width: 900px;
-            margin-bottom: 20px;
-        }
-
-        .shop-title {
-            font-size: 32px;
-            color: #ffd700;
-        }
-
-        .shop-coins {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(0,0,0,0.3);
-            padding: 10px 20px;
-            border-radius: 20px;
-            color: #ffd700;
-            font-size: 20px;
-            font-weight: bold;
-        }
-
-        .skins-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 15px;
-            max-width: 900px;
-            width: 100%;
-        }
-
-        .skin-card {
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            padding: 15px;
-            text-align: center;
-            border: 2px solid transparent;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-
-        .skin-card:hover {
-            border-color: #ffd700;
-            transform: translateY(-5px);
-        }
-
-        .skin-card.owned {
-            border-color: #4CAF50;
-        }
-
-        .skin-card.equipped {
-            border-color: #2196F3;
-            box-shadow: 0 0 20px rgba(33, 150, 243, 0.5);
-        }
-
-        .skin-preview {
-            font-size: 50px;
-            margin-bottom: 10px;
-        }
-
-        .skin-name {
-            color: white;
-            font-weight: bold;
-            font-size: 14px;
-            margin-bottom: 5px;
-        }
-
-        .skin-price {
-            color: #ffd700;
-            font-size: 12px;
-        }
-
-        .skin-status {
-            font-size: 11px;
-            margin-top: 5px;
-            padding: 3px 10px;
-            border-radius: 10px;
-        }
-
-        .status-owned { background: #4CAF50; color: white; }
-        .status-equipped { background: #2196F3; color: white; }
-
-        /* ===== JOGO PRINCIPAL ===== */
-        #game-container {
-            display: none;
-            width: 100vw;
-            height: 100vh;
-            position: relative;
-            overflow: hidden;
-        }
-
-        #game-canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        /* HUD */
-        .game-hud {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            pointer-events: none;
-        }
-
-        .hud-left, .hud-right {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            pointer-events: auto;
-        }
-
-        .hud-center {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .stat-box {
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(10px);
-            padding: 8px 15px;
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: white;
-            font-weight: bold;
-            font-size: 14px;
-            border: 2px solid rgba(255,255,255,0.2);
-        }
-
-        .level-display {
-            background: linear-gradient(135deg, #ffd700, #ff8c00);
-            padding: 10px 20px;
-            border-radius: 20px;
-            color: #1a1a2e;
-            font-weight: bold;
-            font-size: 16px;
-            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
-        }
-
-        .xp-bar-container {
-            width: 200px;
-            height: 20px;
-            background: rgba(0,0,0,0.5);
-            border-radius: 10px;
-            overflow: hidden;
-            border: 2px solid rgba(255,255,255,0.3);
-        }
-
-        .xp-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #4CAF50, #8BC34A);
-            transition: width 0.3s ease;
-            position: relative;
-        }
-
-        .xp-bar::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 50%;
-            background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
-        }
-
-        .xp-text {
-            color: white;
-            font-size: 12px;
-            text-shadow: 1px 1px 2px black;
-        }
-
-        .hud-btn {
-            background: rgba(0,0,0,0.7);
-            border: 2px solid rgba(255,255,255,0.3);
-            color: white;
-            padding: 10px 15px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .hud-btn:hover {
-            background: rgba(255,255,255,0.1);
-            border-color: #ffd700;
-        }
-
-        /* Barra de poderes */
-        .power-bar {
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 10px;
-            background: rgba(0,0,0,0.7);
-            padding: 10px 20px;
-            border-radius: 20px;
-            border: 2px solid rgba(255,255,255,0.2);
-        }
-
-        .power-slot {
-            width: 50px;
-            height: 50px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            border: 2px solid rgba(255,255,255,0.2);
-            position: relative;
-        }
-
-        .power-slot.active {
-            border-color: #4CAF50;
-            box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
-        }
-
-        .power-cooldown {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0.7);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        /* Controles móveis */
-        .mobile-controls {
-            position: absolute;
-            bottom: 100px;
-            left: 20px;
-            display: none;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .mobile-row {
-            display: flex;
-            justify-content: center;
-            gap: 5px;
-        }
-
-        .mobile-btn {
-            width: 60px;
-            height: 60px;
-            background: rgba(255,255,255,0.2);
-            border: 2px solid rgba(255,255,255,0.4);
-            border-radius: 15px;
-            color: white;
-            font-size: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        .mobile-btn:active {
-            background: rgba(255,255,255,0.4);
-        }
-
-        .action-buttons {
-            position: absolute;
-            bottom: 100px;
-            right: 20px;
-            display: none;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .action-btn {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            border: 3px solid rgba(255,255,255,0.5);
-            font-size: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-
-        .btn-attack {
-            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
-        }
-
-        .btn-special {
-            background: linear-gradient(135deg, #ffd700, #ff8c00);
-        }
-
-        @media (max-width: 768px) {
-            .mobile-controls, .action-buttons {
-                display: flex;
-            }
-        }
-
-        /* ===== BATALHA ===== */
-        #battle-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.9);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1500;
-        }
-
-        .battle-arena {
-            width: 90%;
-            max-width: 800px;
-            background: linear-gradient(135deg, #2d1f1f, #4a2828);
-            border-radius: 20px;
-            padding: 30px;
-            border: 3px solid #8B0000;
-        }
-
-        .battle-title {
-            text-align: center;
-            font-size: 28px;
-            color: #ff6b6b;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-        }
-
-        .fighters {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-        }
-
-        .fighter {
-            text-align: center;
-        }
-
-        .fighter-sprite {
-            font-size: 80px;
-            animation: fighterIdle 1s ease-in-out infinite;
-        }
-
-        @keyframes fighterIdle {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        .fighter-name {
-            color: white;
-            font-size: 18px;
-            font-weight: bold;
-            margin-top: 10px;
-        }
-
-        .fighter-hp-bar {
-            width: 150px;
-            height: 15px;
-            background: #333;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-top: 10px;
-        }
-
-        .fighter-hp {
-            height: 100%;
-            background: linear-gradient(90deg, #ff0000, #ff6b6b);
-            transition: width 0.3s;
-        }
-
-        .vs-text {
-            font-size: 40px;
-            color: #ffd700;
-            font-weight: bold;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
-        }
-
-        .battle-actions {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-        }
-
-        .battle-btn {
-            padding: 15px;
-            border: none;
-            border-radius: 15px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .battle-btn:hover {
-            transform: scale(1.05);
-        }
-
-        .battle-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .btn-atk { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
-        .btn-def { background: linear-gradient(135deg, #3498db, #2980b9); color: white; }
-        .btn-special { background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white; }
-        .btn-run { background: linear-gradient(135deg, #95a5a6, #7f8c8d); color: white; }
-
-        .battle-log {
-            margin-top: 20px;
-            background: rgba(0,0,0,0.5);
-            padding: 15px;
-            border-radius: 10px;
-            max-height: 100px;
-            overflow-y: auto;
-        }
-
-        .battle-log p {
-            color: #aaa;
-            font-size: 13px;
-            margin-bottom: 5px;
-        }
-
-        .battle-log p:last-child {
-            color: white;
-        }
-
-        /* ===== CAPIVARA FAMÍLIA ===== */
-        #family-screen {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(135deg, #1a472a 0%, #2d5a3d 100%);
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            z-index: 800;
-            padding: 20px;
-            overflow-y: auto;
-        }
-
-        .family-title {
-            font-size: 32px;
-            color: #ffd700;
-            margin-bottom: 10px;
-        }
-
-        .family-subtitle {
-            color: #8fbc8f;
-            margin-bottom: 30px;
-        }
-
-        .capivaras-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 15px;
-            max-width: 800px;
-            width: 100%;
-        }
-
-        .capivara-card {
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            padding: 15px;
-            text-align: center;
-            border: 2px solid transparent;
-            transition: all 0.3s;
-        }
-
-        .capivara-card.hidden-cap {
-            opacity: 0.4;
-            border-style: dashed;
-            border-color: rgba(255,255,255,0.3);
-        }
-
-        .capivara-card:not(.hidden-cap):hover {
-            border-color: #ffd700;
-            transform: translateY(-5px);
-        }
-
-        .cap-sprite {
-            font-size: 40px;
-            margin-bottom: 10px;
-        }
-
-        .cap-name {
-            color: white;
-            font-weight: bold;
-            font-size: 12px;
-        }
-
-        .cap-type {
-            color: rgba(255,255,255,0.5);
-            font-size: 10px;
-            margin-top: 5px;
-        }
-
-        /* ===== EVOLUÇêO POPUP ===== */
-        .evolution-popup {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.95);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-        }
-
-        .evolution-content {
-            text-align: center;
-            animation: evolutionPulse 0.5s ease-out;
-        }
-
-        @keyframes evolutionPulse {
-            0% { transform: scale(0.5); opacity: 0; }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .evolution-title {
-            font-size: 36px;
-            color: #ffd700;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-            letter-spacing: 5px;
-            animation: glow 1s ease-in-out infinite;
-        }
-
-        @keyframes glow {
-            0%, 100% { text-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
-            50% { text-shadow: 0 0 40px rgba(255, 215, 0, 1); }
-        }
-
-        .evolution-sprites {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 30px;
-            margin: 30px 0;
-        }
-
-        .evo-sprite {
-            font-size: 80px;
-            animation: floatSprite 2s ease-in-out infinite;
-        }
-
-        .evo-arrow {
-            font-size: 40px;
-            color: #ffd700;
-            animation: arrowPulse 1s ease-in-out infinite;
-        }
-
-        @keyframes floatSprite {
-            0%, 100% { transform: translateY(0) rotate(-5deg); }
-            50% { transform: translateY(-20px) rotate(5deg); }
-        }
-
-        @keyframes arrowPulse {
-            0%, 100% { transform: scale(1); opacity: 0.7; }
-            50% { transform: scale(1.2); opacity: 1; }
-        }
-
-        .evolution-info {
-            color: #8BC34A;
-            font-size: 18px;
-            margin-bottom: 30px;
-        }
-
-        .evolution-close {
-            padding: 15px 40px;
-            background: linear-gradient(135deg, #4CAF50, #8BC34A);
-            color: white;
-            border: none;
-            border-radius: 25px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .evolution-close:hover {
-            transform: scale(1.1);
-        }
-
-        /* ===== NOTIFICAÇÕES ===== */
-        .notification {
-            position: fixed;
-            top: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.9);
-            color: white;
-            padding: 15px 30px;
-            border-radius: 15px;
-            font-weight: bold;
-            z-index: 3000;
-            animation: slideDown 0.3s ease, fadeOut 0.3s ease 2.7s;
-            pointer-events: none;
-        }
-
-        @keyframes slideDown {
-            from { transform: translateX(-50%) translateY(-50px); opacity: 0; }
-            to { transform: translateX(-50%) translateY(0); opacity: 1; }
-        }
-
-        @keyframes fadeOut {
-            to { opacity: 0; }
-        }
-
-        .notification.xp { border: 2px solid #4CAF50; }
-        .notification.coins { border: 2px solid #ffd700; }
-        .notification.power { border: 2px solid #9b59b6; }
-        .notification.damage { border: 2px solid #e74c3c; }
-
-        /* Portal animation */
-        .portal-glow {
-            animation: portalGlow 2s ease-in-out infinite;
-        }
-
-        @keyframes portalGlow {
-            0%, 100% { filter: drop-shadow(0 0 10px currentColor); }
-            50% { filter: drop-shadow(0 0 30px currentColor); }
-        }
-    </style>
-</head>
-<body>
-    <!-- TELA DE TÍTULO -->
-    <div id="title-screen">
-        <div class="title-capivara"><img src="/" alt="Capivara" style="width: 120px; height: 120px;"></div>
-        <h1 class="game-title">Capivara Evolution</h1>
-        <p class="game-subtitle">Evolua, explore mundos e conquiste tudo!</p>
-        <div class="title-buttons">
-            <button class="title-btn btn-play" onclick="startGame()">▶ Jogar</button>
-            <button class="title-btn btn-instructions" onclick="showInstructions()">📖 Como Jogar</button>
-        </div>
-        <p class="version-info">v1.0 - EAI Games</p>
-    </div>
-
-    <!-- MODAL DE INSTRUÇÕES -->
-    <div class="modal-overlay" id="instructions-modal">
-        <div class="modal-content">
-            <h2 class="modal-title">📖 Como Jogar</h2>
-
-            <div class="modal-section">
-                <h3>🎮 Controles</h3>
-                <ul>
-                    <li><strong>WASD ou Setas:</strong> Mover a capivara</li>
-                    <li><strong>Espaço:</strong> Atacar / Interagir</li>
-                    <li><strong>E:</strong> Usar poder especial</li>
-                    <li><strong>Q:</strong> Alternar poderes</li>
-                    <li><strong>ESC:</strong> Pausar / Menu</li>
-                </ul>
-            </div>
-
-            <div class="modal-section">
-                <h3>🍎 Coletando Frutas</h3>
-                <p>Colete frutas pelo mapa para ganhar XP e encher sua barra de evoluçêo. Cada fruta dá poderes diferentes!</p>
-                <ul>
-                    <li><strong>🍎 Maçê:</strong> +10 XP, velocidade temporária</li>
-                    <li><strong>🍊 Laranja:</strong> +15 XP, regenera vida</li>
-                    <li><strong>🍇 Uva:</strong> +20 XP, poder de área</li>
-                    <li><strong>🍓 Morango:</strong> +25 XP, ataque forte</li>
-                    <li><strong>🥝 Kiwi:</strong> +30 XP, defesa aumentada</li>
-                    <li><strong>🌟 Fruta Dourada:</strong> +100 XP, todos os poderes!</li>
-                </ul>
-            </div>
-
-            <div class="modal-section">
-                <h3>📈 Sistema de Evoluçêo</h3>
-                <p>A cada nível, sua capivara fica mais forte! No <strong>nível 9</strong>, você desbloqueia o acesso aos <strong>5 Portais Místicos</strong>!</p>
-            </div>
-
-            <div class="modal-section">
-                <h3>🌍 Os 5 Mundos</h3>
-                <ul>
-                    <li><strong>🌲 Floresta Inicial:</strong> Mundo tutorial, inimigos fáceis</li>
-                    <li><strong>🏜️ Deserto Dourado:</strong> Calor intenso, tesouros escondidos</li>
-                    <li><strong>🌊 Oceano Profundo:</strong> Aventuras aquáticas, pérolas raras</li>
-                    <li><strong>🌋 Montanhas de Fogo:</strong> Desafios extremos, recompensas épicas</li>
-                    <li><strong>✨ Reino Místico:</strong> Mundo secreto, capivaras lendárias!</li>
-                </ul>
-            </div>
-
-            <div class="modal-section">
-                <h3>⚔️ Batalhas</h3>
-                <p>Enfrente outros animais em batalhas por turnos! Vença para ganhar XP, moedas e às vezes descobrir novas capivaras!</p>
-            </div>
-
-            <div class="modal-section">
-                <h3>👨‍👩‍👧‍👦 Família Capivara</h3>
-                <p>Encontre ninhos escondidos e ganhe filhotes! Descubra capivaras raras em locais secretos. Cada uma tem habilidades únicas!</p>
-            </div>
-
-            <div class="modal-section">
-                <h3>✨ Dicas Mágicas</h3>
-                <ul>
-                    <li>Coma TODAS as frutas de uma área para ganhar um bônus especial!</li>
-                    <li>Capivaras escondidas aparecem em lugares improváveis...</li>
-                    <li>Combine poderes de frutas diferentes para ataques devastadores!</li>
-                    <li>Volte aos mundos anteriores com poderes novos para descobrir segredos!</li>
-                </ul>
-            </div>
-
-            <button class="close-modal" onclick="hideInstructions()">Entendi!</button>
-        </div>
-    </div>
-
-    <!-- SELEÇêO DE MUNDO -->
-    <div id="world-select">
-        <h1 class="world-title">🌍 Escolha seu Destino</h1>
-        <div class="worlds-grid" id="worlds-container">
-            <!-- Gerado por JS -->
-        </div>
-        <button class="back-btn" onclick="showTitleScreen()">← Voltar</button>
-    </div>
-
-    <!-- LOJA -->
-    <div id="shop-screen">
-        <div class="shop-header">
-            <h1 class="shop-title">🛒 Loja de Skins</h1>
-            <div class="shop-coins">
-                <span>🪙</span>
-                <span id="shop-coins-display">0</span>
-            </div>
-        </div>
-        <div class="skins-grid" id="skins-container">
-            <!-- Gerado por JS -->
-        </div>
-        <button class="back-btn" onclick="hideShop()" style="margin-top: 20px;">← Voltar ao Jogo</button>
-    </div>
-
-    <!-- FAMÍLIA CAPIVARA -->
-    <div id="family-screen">
-        <h1 class="family-title">👨‍👩‍👧‍👦 Família Capivara</h1>
-        <p class="family-subtitle">Suas capivaras descobertas e filhotes</p>
-        <div class="capivaras-grid" id="family-container">
-            <!-- Gerado por JS -->
-        </div>
-        <button class="back-btn" onclick="hideFamily()">← Voltar ao Jogo</button>
-    </div>
-
-    <!-- OVERLAY DE BATALHA -->
-    <div id="battle-overlay">
-        <div class="battle-arena">
-            <h2 class="battle-title">⚔️ Batalha!</h2>
-            <div class="fighters">
-                <div class="fighter" id="player-fighter">
-                    <div class="fighter-sprite" id="player-battle-sprite">🦫</div>
-                    <div class="fighter-name" id="player-battle-name">Capivara</div>
-                    <div class="fighter-hp-bar">
-                        <div class="fighter-hp" id="player-hp-bar" style="width: 100%"></div>
-                    </div>
-                </div>
-                <div class="vs-text">VS</div>
-                <div class="fighter" id="enemy-fighter">
-                    <div class="fighter-sprite" id="enemy-sprite">🐊</div>
-                    <div class="fighter-name" id="enemy-name">Jacaré</div>
-                    <div class="fighter-hp-bar">
-                        <div class="fighter-hp" id="enemy-hp-bar" style="width: 100%"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="battle-actions">
-                <button class="battle-btn btn-atk" onclick="battleAction('attack')">
-                    <span>⚔️</span>
-                    <span>Atacar</span>
-                </button>
-                <button class="battle-btn btn-def" onclick="battleAction('defend')">
-                    <span>🛡️</span>
-                    <span>Defender</span>
-                </button>
-                <button class="battle-btn btn-special" onclick="battleAction('special')">
-                    <span>✨</span>
-                    <span>Especial</span>
-                </button>
-                <button class="battle-btn btn-run" onclick="battleAction('run')">
-                    <span>🏃</span>
-                    <span>Fugir</span>
-                </button>
-            </div>
-            <div class="battle-log" id="battle-log">
-                <p>A batalha começou!</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- POPUP DE EVOLUÇêO -->
-    <div class="evolution-popup" id="evolution-popup">
-        <div class="evolution-content">
-            <h2 class="evolution-title">✨ Evoluçêo! ✨</h2>
-            <div class="evolution-sprites">
-                <span class="evo-sprite" id="evo-before">🦫</span>
-                <span class="evo-arrow">➡️</span>
-                <span class="evo-sprite" id="evo-after">🦫</span>
-            </div>
-            <p class="evolution-info" id="evo-info">Nível 2 - Força +5, Defesa +3</p>
-            <button class="evolution-close" onclick="closeEvolution()">Incrível!</button>
-        </div>
-    </div>
-
-    <!-- CONTAINER DO JOGO -->
-    <div id="game-container">
-        <canvas id="game-canvas"></canvas>
-
-        <!-- HUD -->
-        <div class="game-hud">
-            <div class="hud-left">
-                <div class="stat-box">
-                    <span>🪙</span>
-                    <span id="coins-display">0</span>
-                </div>
-                <div class="stat-box">
-                    <span>❤️</span>
-                    <span id="health-display">100/100</span>
-                </div>
-                <div class="stat-box">
-                    <span>⚔️</span>
-                    <span id="power-display">10</span>
-                </div>
-            </div>
-
-            <div class="hud-center">
-                <div class="level-display">
-                    <span>⭐ Nível </span>
-                    <span id="level-display">1</span>
-                </div>
-                <div class="xp-bar-container">
-                    <div class="xp-bar" id="xp-bar" style="width: 0%"></div>
-                </div>
-                <span class="xp-text"><span id="xp-display">0</span> / <span id="xp-max">100</span> XP</span>
-            </div>
-
-            <div class="hud-right">
-                <button class="hud-btn" onclick="showWorldSelect()">🌍 Mundos</button>
-                <button class="hud-btn" onclick="showShop()">🛒 Loja</button>
-                <button class="hud-btn" onclick="showFamily()">👨‍👩‍👧‍👦 Família</button>
-                <button class="hud-btn" onclick="pauseGame()">⏸️ Pausa</button>
-            </div>
-        </div>
-
-        <!-- Barra de Poderes -->
-        <div class="power-bar">
-            <div class="power-slot" id="power-1" title="Velocidade">🏃</div>
-            <div class="power-slot" id="power-2" title="Cura">💚</div>
-            <div class="power-slot" id="power-3" title="Força">💪</div>
-            <div class="power-slot" id="power-4" title="Escudo">🛡️</div>
-            <div class="power-slot" id="power-5" title="Especial">⭐</div>
-        </div>
-
-        <!-- Controles móveis -->
-        <div class="mobile-controls">
-            <div class="mobile-row">
-                <div class="mobile-btn" data-key="w">↑</div>
-            </div>
-            <div class="mobile-row">
-                <div class="mobile-btn" data-key="a">←</div>
-                <div class="mobile-btn" data-key="s">↓</div>
-                <div class="mobile-btn" data-key="d">→</div>
-            </div>
-        </div>
-
-        <div class="action-buttons">
-            <div class="action-btn btn-attack" onclick="attack()">⚔️</div>
-            <div class="action-btn btn-special" onclick="useSpecial()">✨</div>
-        </div>
-    </div>
-
-    <script>
-        // ===== CONFIGURAÇêO DO JOGO =====
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Capivara Evolution - EAI Games</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{background:linear-gradient(135deg,#1a472a 0,#2d5a3d 50%,#1a472a 100%);min-height:100vh;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;overflow:hidden}#title-screen{position:fixed;inset:0;background:linear-gradient(135deg,#0d2818 0,#1a472a 50%,#2d5a3d 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000}.title-capivara{font-size:120px;animation:bounce 2s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}.game-title{font-size:48px;font-weight:700;background:linear-gradient(135deg,gold,#ff8c00,gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-shadow:none;margin:20px 0;text-align:center}.game-subtitle{color:#8fbc8f;font-size:18px;margin-bottom:40px}.title-buttons{display:flex;flex-direction:column;gap:15px}.title-btn{padding:15px 60px;font-size:20px;font-weight:700;border:none;border-radius:30px;cursor:pointer;transition:all .3s;text-transform:uppercase;letter-spacing:2px}.btn-play{background:linear-gradient(135deg,#4caf50,#8bc34a);color:#fff;box-shadow:0 5px 20px rgba(76,175,80,.5)}.btn-play:hover{transform:scale(1.1);box-shadow:0 10px 30px rgba(76,175,80,.7)}.btn-instructions{background:linear-gradient(135deg,#2196f3,#03a9f4);color:#fff;box-shadow:0 5px 20px rgba(33,150,243,.5)}.btn-instructions:hover{transform:scale(1.05)}.version-info{position:absolute;bottom:20px;color:rgba(255,255,255,.3);font-size:12px}.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:2000;padding:20px}.modal-content{background:linear-gradient(135deg,#1a472a,#2d5a3d);border-radius:20px;padding:30px;max-width:700px;max-height:85vh;overflow-y:auto;border:3px solid #4caf50;box-shadow:0 0 50px rgba(76,175,80,.5)}.modal-title{font-size:28px;color:gold;text-align:center;margin-bottom:20px}.modal-section{margin-bottom:20px}.modal-section h3{color:#8bc34a;font-size:18px;margin-bottom:10px;display:flex;align-items:center;gap:10px}.modal-section li,.modal-section p{color:#c8e6c9;line-height:1.6}.modal-section ul{list-style:none;padding-left:10px}.modal-section li::before{content:"🍃 "}.close-modal{display:block;margin:20px auto 0;padding:12px 40px;background:linear-gradient(135deg,#ff6b6b,#ee5a5a);color:#fff;border:none;border-radius:25px;font-size:16px;font-weight:700;cursor:pointer;transition:transform .2s}.close-modal:hover{transform:scale(1.05)}#world-select{position:fixed;inset:0;background:linear-gradient(135deg,#0d1b2a 0,#1b263b 50%,#415a77 100%);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:900;padding:20px}.world-title{font-size:36px;color:gold;margin-bottom:30px}.worlds-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:800px}.world-portal{width:150px;height:180px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;border:3px solid transparent;position:relative}.world-portal.locked{opacity:.5;cursor:not-allowed}.world-portal.locked::after{content:"🔒";position:absolute;font-size:40px;top:50%;left:50%;transform:translate(-50%,-50%)}.world-portal:not(.locked):hover{transform:scale(1.1);border-color:gold;box-shadow:0 0 30px rgba(255,215,0,.5)}.world-icon{font-size:50px;margin-bottom:10px}.world-name{color:#fff;font-weight:700;font-size:14px;text-align:center}.world-level{color:rgba(255,255,255,.6);font-size:11px;margin-top:5px}.world-1{background:linear-gradient(135deg,#228b22,#32cd32)}.world-2{background:linear-gradient(135deg,gold,orange)}.world-3{background:linear-gradient(135deg,#4169e1,#1e90ff)}.world-4{background:linear-gradient(135deg,#8b4513,#d2691e)}.world-5{background:linear-gradient(135deg,#9400d3,#ff1493)}.back-btn{margin-top:30px;padding:12px 40px;background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:25px;font-size:16px;cursor:pointer;transition:all .3s}.back-btn:hover{background:rgba(255,255,255,.2)}#shop-screen{position:fixed;inset:0;background:linear-gradient(135deg,#2c1810 0,#4a2c17 50%,#2c1810 100%);display:none;flex-direction:column;align-items:center;z-index:850;padding:20px;overflow-y:auto}.shop-header{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:900px;margin-bottom:20px}.shop-title{font-size:32px;color:gold}.shop-coins{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.3);padding:10px 20px;border-radius:20px;color:gold;font-size:20px;font-weight:700}.skins-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:15px;max-width:900px;width:100%}.skin-card{background:rgba(255,255,255,.1);border-radius:15px;padding:15px;text-align:center;border:2px solid transparent;transition:all .3s;cursor:pointer}.skin-card:hover{border-color:gold;transform:translateY(-5px)}.skin-card.owned{border-color:#4caf50}.skin-card.equipped{border-color:#2196f3;box-shadow:0 0 20px rgba(33,150,243,.5)}.skin-preview{font-size:50px;margin-bottom:10px}.skin-name{color:#fff;font-weight:700;font-size:14px;margin-bottom:5px}.skin-price{color:gold;font-size:12px}.skin-status{font-size:11px;margin-top:5px;padding:3px 10px;border-radius:10px}.status-owned{background:#4caf50;color:#fff}.status-equipped{background:#2196f3;color:#fff}#game-container{display:none;width:100vw;height:100vh;position:relative;overflow:hidden}#game-canvas{width:100%;height:100%;display:block}.game-hud{position:absolute;top:0;left:0;right:0;padding:15px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.hud-left,.hud-right{display:flex;flex-direction:column;gap:10px;pointer-events:auto}.hud-center{display:flex;flex-direction:column;align-items:center;gap:5px}.stat-box{background:rgba(0,0,0,.7);backdrop-filter:blur(10px);padding:8px 15px;border-radius:15px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:14px;border:2px solid rgba(255,255,255,.2)}.level-display{background:linear-gradient(135deg,gold,#ff8c00);padding:10px 20px;border-radius:20px;color:#1a1a2e;font-weight:700;font-size:16px;box-shadow:0 5px 15px rgba(255,215,0,.4)}.xp-bar-container{width:200px;height:20px;background:rgba(0,0,0,.5);border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.3)}.xp-bar{height:100%;background:linear-gradient(90deg,#4caf50,#8bc34a);transition:width .3s ease;position:relative}.xp-bar::after{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(to bottom,rgba(255,255,255,.3),transparent)}.xp-text{color:#fff;font-size:12px;text-shadow:1px 1px 2px #000}.hud-btn{background:rgba(0,0,0,.7);border:2px solid rgba(255,255,255,.3);color:#fff;padding:10px 15px;border-radius:12px;cursor:pointer;font-size:14px;transition:all .2s;display:flex;align-items:center;gap:5px}.hud-btn:hover{background:rgba(255,255,255,.1);border-color:gold}.power-bar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:rgba(0,0,0,.7);padding:10px 20px;border-radius:20px;border:2px solid rgba(255,255,255,.2)}.power-slot{width:50px;height:50px;background:rgba(255,255,255,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid rgba(255,255,255,.2);position:relative}.power-slot.active{border-color:#4caf50;box-shadow:0 0 15px rgba(76,175,80,.5)}.power-cooldown{position:absolute;inset:0;background:rgba(0,0,0,.7);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}.mobile-controls{position:absolute;bottom:100px;left:20px;display:none;flex-direction:column;gap:5px}.mobile-row{display:flex;justify-content:center;gap:5px}.mobile-btn{width:60px;height:60px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);border-radius:15px;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none}.mobile-btn:active{background:rgba(255,255,255,.4)}.action-buttons{position:absolute;bottom:100px;right:20px;display:none;flex-direction:column;gap:10px}.action-btn{width:70px;height:70px;border-radius:50%;border:3px solid rgba(255,255,255,.5);font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer}.btn-attack{background:linear-gradient(135deg,#ff6b6b,#ee5a5a)}.btn-special{background:linear-gradient(135deg,gold,#ff8c00)}@media (max-width:768px){.action-buttons,.mobile-controls{display:flex}}#battle-overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:1500}.battle-arena{width:90%;max-width:800px;background:linear-gradient(135deg,#2d1f1f,#4a2828);border-radius:20px;padding:30px;border:3px solid #8b0000}.battle-title{text-align:center;font-size:28px;color:#ff6b6b;margin-bottom:20px;text-transform:uppercase;letter-spacing:3px}.fighters{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.fighter{text-align:center}.fighter-sprite{font-size:80px;animation:fighterIdle 1s ease-in-out infinite}@keyframes fighterIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}.fighter-name{color:#fff;font-size:18px;font-weight:700;margin-top:10px}.fighter-hp-bar{width:150px;height:15px;background:#333;border-radius:10px;overflow:hidden;margin-top:10px}.fighter-hp{height:100%;background:linear-gradient(90deg,red,#ff6b6b);transition:width .3s}.vs-text{font-size:40px;color:gold;font-weight:700;text-shadow:0 0 20px rgba(255,215,0,.5)}.battle-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.battle-btn{padding:15px;border:none;border-radius:15px;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:5px}.battle-btn:hover{transform:scale(1.05)}.battle-btn:disabled{opacity:.5;cursor:not-allowed}.btn-atk{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff}.btn-def{background:linear-gradient(135deg,#3498db,#2980b9);color:#fff}.btn-special{background:linear-gradient(135deg,#9b59b6,#8e44ad);color:#fff}.btn-run{background:linear-gradient(135deg,#95a5a6,#7f8c8d);color:#fff}.battle-log{margin-top:20px;background:rgba(0,0,0,.5);padding:15px;border-radius:10px;max-height:100px;overflow-y:auto}.battle-log p{color:#aaa;font-size:13px;margin-bottom:5px}.battle-log p:last-child{color:#fff}#family-screen{position:fixed;inset:0;background:linear-gradient(135deg,#1a472a 0,#2d5a3d 100%);display:none;flex-direction:column;align-items:center;z-index:800;padding:20px;overflow-y:auto}.family-title{font-size:32px;color:gold;margin-bottom:10px}.family-subtitle{color:#8fbc8f;margin-bottom:30px}.capivaras-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:15px;max-width:800px;width:100%}.capivara-card{background:rgba(255,255,255,.1);border-radius:15px;padding:15px;text-align:center;border:2px solid transparent;transition:all .3s}.capivara-card.hidden-cap{opacity:.4;border-style:dashed;border-color:rgba(255,255,255,.3)}.capivara-card:not(.hidden-cap):hover{border-color:gold;transform:translateY(-5px)}.cap-sprite{font-size:40px;margin-bottom:10px}.cap-name{color:#fff;font-weight:700;font-size:12px}.cap-type{color:rgba(255,255,255,.5);font-size:10px;margin-top:5px}.evolution-popup{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:2000}.evolution-content{text-align:center;animation:evolutionPulse .5s ease-out}@keyframes evolutionPulse{0%{transform:scale(.5);opacity:0}50%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}.evolution-title{font-size:36px;color:gold;margin-bottom:20px;text-transform:uppercase;letter-spacing:5px;animation:glow 1s ease-in-out infinite}@keyframes glow{0%,100%{text-shadow:0 0 20px rgba(255,215,0,.5)}50%{text-shadow:0 0 40px gold}}.evolution-sprites{display:flex;align-items:center;justify-content:center;gap:30px;margin:30px 0}.evo-sprite{font-size:80px;animation:floatSprite 2s ease-in-out infinite}.evo-arrow{font-size:40px;color:gold;animation:arrowPulse 1s ease-in-out infinite}@keyframes floatSprite{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-20px) rotate(5deg)}}@keyframes arrowPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.2);opacity:1}}.evolution-info{color:#8bc34a;font-size:18px;margin-bottom:30px}.evolution-close{padding:15px 40px;background:linear-gradient(135deg,#4caf50,#8bc34a);color:#fff;border:none;border-radius:25px;font-size:18px;font-weight:700;cursor:pointer;transition:all .3s}.evolution-close:hover{transform:scale(1.1)}.notification{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.9);color:#fff;padding:15px 30px;border-radius:15px;font-weight:700;z-index:3000;animation:slideDown .3s ease,fadeOut .3s ease 2.7s;pointer-events:none}@keyframes slideDown{from{transform:translateX(-50%) translateY(-50px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}@keyframes fadeOut{to{opacity:0}}.notification.xp{border:2px solid #4caf50}.notification.coins{border:2px solid gold}.notification.power{border:2px solid #9b59b6}.notification.damage{border:2px solid #e74c3c}.portal-glow{animation:portalGlow 2s ease-in-out infinite}@keyframes portalGlow{0%,100%{filter:drop-shadow(0 0 10px currentColor)}50%{filter:drop-shadow(0 0 30px currentColor)}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div id="title-screen"> <div class="title-capivara"><img src="/" alt="Capivara" style="width:120px;height:120px"></div> <h1 class="game-title">Capivara Evolution</h1> <p class="game-subtitle">Evolua, explore mundos e conquiste tudo!</p> <div class="title-buttons"> <button class="title-btn btn-play" onclick="startGame()">▶ Jogar</button> <button class="title-btn btn-instructions" onclick="showInstructions()">📖 Como Jogar</button> </div> <p class="version-info">v1.0 - EAI Games</p> </div> <div class="modal-overlay" id="instructions-modal"> <div class="modal-content"> <h2 class="modal-title">📖 Como Jogar</h2> <div class="modal-section"> <h3>🎮 Controles</h3> <ul> <li><strong>WASD ou Setas:</strong> Mover a capivara</li> <li><strong>Espaço:</strong> Atacar / Interagir</li> <li><strong>E:</strong> Usar poder especial</li> <li><strong>Q:</strong> Alternar poderes</li> <li><strong>ESC:</strong> Pausar / Menu</li> </ul> </div> <div class="modal-section"> <h3>🍎 Coletando Frutas</h3> <p>Colete frutas pelo mapa para ganhar XP e encher sua barra de evolução. Cada fruta dá poderes diferentes!</p> <ul> <li><strong>🍎 Maçê:</strong> +10 XP, velocidade temporária</li> <li><strong>🍊 Laranja:</strong> +15 XP, regenera vida</li> <li><strong>🍇 Uva:</strong> +20 XP, poder de área</li> <li><strong>🍓 Morango:</strong> +25 XP, ataque forte</li> <li><strong>🥝 Kiwi:</strong> +30 XP, defesa aumentada</li> <li><strong>🌟 Fruta Dourada:</strong> +100 XP, todos os poderes!</li> </ul> </div> <div class="modal-section"> <h3>📈 Sistema de Evolução</h3> <p>A cada nível, sua capivara fica mais forte! No <strong>nível 9</strong>, você desbloqueia o acesso aos <strong>5 Portais Místicos</strong>!</p> </div> <div class="modal-section"> <h3>🌍 Os 5 Mundos</h3> <ul> <li><strong>🌲 Floresta Inicial:</strong> Mundo tutorial, inimigos fáceis</li> <li><strong>🏜️ Deserto Dourado:</strong> Calor intenso, tesouros escondidos</li> <li><strong>🌊 Oceano Profundo:</strong> Aventuras aquáticas, pérolas raras</li> <li><strong>🌋 Montanhas de Fogo:</strong> Desafios extremos, recompensas épicas</li> <li><strong>✨ Reino Místico:</strong> Mundo secreto, capivaras lendárias!</li> </ul> </div> <div class="modal-section"> <h3>⚔️ Batalhas</h3> <p>Enfrente outros animais em batalhas por turnos! Vença para ganhar XP, moedas e às vezes descobrir novas capivaras!</p> </div> <div class="modal-section"> <h3>👨‍👩‍👧‍👦 Família Capivara</h3> <p>Encontre ninhos escondidos e ganhe filhotes! Descubra capivaras raras em locais secretos. Cada uma tem habilidades únicas!</p> </div> <div class="modal-section"> <h3>✨ Dicas Mágicas</h3> <ul> <li>Coma TODAS as frutas de uma área para ganhar um bônus especial!</li> <li>Capivaras escondidas aparecem em lugares improváveis...</li> <li>Combine poderes de frutas diferentes para ataques devastadores!</li> <li>Volte aos mundos anteriores com poderes novos para descobrir segredos!</li> </ul> </div> <button class="close-modal" onclick="hideInstructions()">Entendi!</button> </div> </div> <div id="world-select"> <h1 class="world-title">🌍 Escolha seu Destino</h1> <div class="worlds-grid" id="worlds-container"> </div> <button class="back-btn" onclick="showTitleScreen()">← Voltar</button> </div> <div id="shop-screen"> <div class="shop-header"> <h1 class="shop-title">🛒 Loja de Skins</h1> <div class="shop-coins"> <span>🪙</span> <span id="shop-coins-display">0</span> </div> </div> <div class="skins-grid" id="skins-container"> </div> <button class="back-btn" onclick="hideShop()" style="margin-top:20px">← Voltar ao Jogo</button> </div> <div id="family-screen"> <h1 class="family-title">👨‍👩‍👧‍👦 Família Capivara</h1> <p class="family-subtitle">Suas capivaras descobertas e filhotes</p> <div class="capivaras-grid" id="family-container"> </div> <button class="back-btn" onclick="hideFamily()">← Voltar ao Jogo</button> </div> <div id="battle-overlay"> <div class="battle-arena"> <h2 class="battle-title">⚔️ Batalha!</h2> <div class="fighters"> <div class="fighter" id="player-fighter"> <div class="fighter-sprite" id="player-battle-sprite">🦫</div> <div class="fighter-name" id="player-battle-name">Capivara</div> <div class="fighter-hp-bar"> <div class="fighter-hp" id="player-hp-bar" style="width:100%"></div> </div> </div> <div class="vs-text">VS</div> <div class="fighter" id="enemy-fighter"> <div class="fighter-sprite" id="enemy-sprite">🐊</div> <div class="fighter-name" id="enemy-name">Jacaré</div> <div class="fighter-hp-bar"> <div class="fighter-hp" id="enemy-hp-bar" style="width:100%"></div> </div> </div> </div> <div class="battle-actions"> <button class="battle-btn btn-atk" onclick="battleAction('attack')"> <span>⚔️</span> <span>Atacar</span> </button> <button class="battle-btn btn-def" onclick="battleAction('defend')"> <span>🛡️</span> <span>Defender</span> </button> <button class="battle-btn btn-special" onclick="battleAction('special')"> <span>✨</span> <span>Especial</span> </button> <button class="battle-btn btn-run" onclick="battleAction('run')"> <span>🏃</span> <span>Fugir</span> </button> </div> <div class="battle-log" id="battle-log"> <p>A batalha começou!</p> </div> </div> </div> <div class="evolution-popup" id="evolution-popup"> <div class="evolution-content"> <h2 class="evolution-title">✨ Evolução! ✨</h2> <div class="evolution-sprites"> <span class="evo-sprite" id="evo-before">🦫</span> <span class="evo-arrow">➡️</span> <span class="evo-sprite" id="evo-after">🦫</span> </div> <p class="evolution-info" id="evo-info">Nível 2 - Força +5, Defesa +3</p> <button class="evolution-close" onclick="closeEvolution()">Incrível!</button> </div> </div> <div id="game-container"> <canvas id="game-canvas"></canvas> <div class="game-hud"> <div class="hud-left"> <div class="stat-box"> <span>🪙</span> <span id="coins-display">0</span> </div> <div class="stat-box"> <span>❤️</span> <span id="health-display">100/100</span> </div> <div class="stat-box"> <span>⚔️</span> <span id="power-display">10</span> </div> </div> <div class="hud-center"> <div class="level-display"> <span>⭐ Nível </span> <span id="level-display">1</span> </div> <div class="xp-bar-container"> <div class="xp-bar" id="xp-bar" style="width:0%"></div> </div> <span class="xp-text"><span id="xp-display">0</span> / <span id="xp-max">100</span> XP</span> </div> <div class="hud-right"> <button class="hud-btn" onclick="showWorldSelect()">🌍 Mundos</button> <button class="hud-btn" onclick="showShop()">🛒 Loja</button> <button class="hud-btn" onclick="showFamily()">👨‍👩‍👧‍👦 Família</button> <button class="hud-btn" onclick="pauseGame()">⏸️ Pausa</button> </div> </div> <div class="power-bar"> <div class="power-slot" id="power-1" title="Velocidade">🏃</div> <div class="power-slot" id="power-2" title="Cura">💚</div> <div class="power-slot" id="power-3" title="Força">💪</div> <div class="power-slot" id="power-4" title="Escudo">🛡️</div> <div class="power-slot" id="power-5" title="Especial">⭐</div> </div> <div class="mobile-controls"> <div class="mobile-row"> <div class="mobile-btn" data-key="w">↑</div> </div> <div class="mobile-row"> <div class="mobile-btn" data-key="a">←</div> <div class="mobile-btn" data-key="s">↓</div> <div class="mobile-btn" data-key="d">→</div> </div> </div> <div class="action-buttons"> <div class="action-btn btn-attack" onclick="attack()">⚔️</div> <div class="action-btn btn-special" onclick="useSpecial()">✨</div> </div> </div> <script> // ===== CONFIGURAÇão DO JOGO =====
         const GAME_CONFIG = {
             fps: 60,
             tileSize: 40,
@@ -1251,7 +97,7 @@
             { id: 'default', name: 'Capivara Comum', sprite: '🦫', type: 'Inicial', found: true },
             { id: 'baby1', name: 'Filhote Curioso', sprite: '🐹', type: 'Filhote', found: false },
             { id: 'baby2', name: 'Filhote Dorminhoco', sprite: '😴', type: 'Filhote', found: false },
-            { id: 'baby3', name: 'Filhote Brincalhêo', sprite: '🎮', type: 'Filhote', found: false },
+            { id: 'baby3', name: 'Filhote Brincalhão', sprite: '🎮', type: 'Filhote', found: false },
             { id: 'forest', name: 'Capivara da Floresta', sprite: '🌿', type: 'Rara', found: false },
             { id: 'desert', name: 'Capivara do Deserto', sprite: '🏜️', type: 'Rara', found: false },
             { id: 'ocean', name: 'Capivara Marinha', sprite: '🐠', type: 'Rara', found: false },
@@ -1293,7 +139,7 @@
             capivaraImg.src = '/';
         }
 
-        // ===== INICIALIZAÇêO =====
+        // ===== INICIALIZAÇão =====
         function init() {
             canvas = document.getElementById('game-canvas');
             ctx = canvas.getContext('2d');
@@ -1343,7 +189,7 @@
             if (key === 'q') cyclePower();
         }
 
-        // ===== NAVEGAÇêO DE TELAS =====
+        // ===== NAVEGAÇão DE TELAS =====
         function showTitleScreen() {
             gameState.screen = 'title';
             document.getElementById('title-screen').style.display = 'flex';
@@ -1420,7 +266,7 @@
             }
         }
 
-        // ===== RENDERIZAÇêO DE MUNDOS =====
+        // ===== RENDERIZAÇão DE MUNDOS =====
         function renderWorlds() {
             const container = document.getElementById('worlds-container');
             container.innerHTML = '';
@@ -1441,7 +287,7 @@
             });
         }
 
-        // ===== RENDERIZAÇêO DE SKINS =====
+        // ===== RENDERIZAÇão DE SKINS =====
         function renderSkins() {
             const container = document.getElementById('skins-container');
             container.innerHTML = '';
@@ -1482,7 +328,7 @@
             saveGame();
         }
 
-        // ===== RENDERIZAÇêO DA FAMÍLIA =====
+        // ===== RENDERIZAÇão DA FAMÍLIA =====
         function renderFamily() {
             const container = document.getElementById('family-container');
             container.innerHTML = '';
@@ -1495,13 +341,13 @@
                 card.innerHTML = `
                     <div class="cap-sprite">${found ? cap.sprite : '❓'}</div>
                     <div class="cap-name">${found ? cap.name : '???'}</div>
-                    <div class="cap-type">${found ? cap.type : 'Nêo descoberta'}</div>
+                    <div class="cap-type">${found ? cap.type : 'Não descoberta'}</div>
                 `;
                 container.appendChild(card);
             });
         }
 
-        // ===== INICIALIZAÇêO DO MUNDO =====
+        // ===== INICIALIZAÇão DO MUNDO =====
         function initWorld(worldId) {
             const world = WORLDS[worldId];
 
@@ -1522,7 +368,7 @@
                 spawnNest();
             }
 
-            // Portal para seleçêo de mundos (só aparece no nível 9+)
+            // Portal para seleção de mundos (só aparece no nível 9+)
             if (gameState.level >= 9) {
                 gameState.portals.push({
                     x: canvas.width - 100,
@@ -1672,7 +518,7 @@
                 return true;
             });
 
-            // Colisêo com inimigos
+            // Colisão com inimigos
             gameState.enemies.forEach(enemy => {
                 const dist = Math.sqrt(
                     Math.pow(gameState.player.x - enemy.x, 2) +
@@ -1831,7 +677,7 @@
             document.getElementById('power-display').textContent = gameState.power;
         }
 
-        // ===== RENDERIZAÇêO =====
+        // ===== RENDERIZAÇão =====
         function render() {
             const world = WORLDS[gameState.currentWorld];
 
@@ -1855,7 +701,7 @@
                 ctx.stroke();
             }
 
-            // Decoraçêo do mundo
+            // Decoração do mundo
             ctx.font = '30px Arial';
             for (let i = 0; i < 5; i++) {
                 ctx.globalAlpha = 0.3;
@@ -2199,7 +1045,45 @@
         }
 
         // Inicializar
-        window.onload = init;
-    </script>
-</body>
-</html>
+        window.onload = init; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

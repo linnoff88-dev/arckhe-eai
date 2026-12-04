@@ -1,369 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Soletrando - EAI Games</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: linear-gradient(135deg, #FCD34D 0%, #6C67BD 50%, #D97706 100%);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      padding: 1rem;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
     }
-    .game-container {
-      background: white;
-      border-radius: 2rem;
-      padding: 2rem;
-      max-width: 600px;
-      width: 100%;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-    }
-    h1 {
-      text-align: center;
-      color: #D97706;
-      font-size: 2rem;
-      margin-bottom: 0.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-    }
-    .subtitle {
-      text-align: center;
-      color: #666;
-      margin-bottom: 1.5rem;
-    }
-    .bee-icon {
-      font-size: 2.5rem;
-      animation: fly 2s ease-in-out infinite;
-    }
-    @keyframes fly {
-      0%, 100% { transform: translateY(0) rotate(-5deg); }
-      50% { transform: translateY(-10px) rotate(5deg); }
-    }
-    .stats {
-      display: flex;
-      justify-content: center;
-      gap: 2rem;
-      margin-bottom: 1.5rem;
-    }
-    .stat {
-      text-align: center;
-      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
-      padding: 0.75rem 1.5rem;
-      border-radius: 1rem;
-    }
-    .stat-value {
-      font-size: 1.5rem;
-      font-weight: bold;
-      color: #D97706;
-    }
-    .stat-label {
-      font-size: 0.8rem;
-      color: #92400E;
-    }
-    .word-display {
-      background: linear-gradient(135deg, #1E1B4B, #312E81);
-      border-radius: 1.5rem;
-      padding: 2rem;
-      text-align: center;
-      margin-bottom: 1.5rem;
-    }
-    .category {
-      background: #6C67BD;
-      color: white;
-      display: inline-block;
-      padding: 0.25rem 1rem;
-      border-radius: 1rem;
-      font-size: 0.85rem;
-      margin-bottom: 1rem;
-    }
-    .hint {
-      color: #A5B4FC;
-      font-size: 1.1rem;
-      margin-bottom: 1rem;
-    }
-    .word-image {
-      font-size: 4rem;
-      margin: 1rem 0;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
-    }
-    .letter-boxes {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-    .letter-box {
-      width: 45px;
-      height: 55px;
-      background: white;
-      border: 3px solid #C7D2FE;
-      border-radius: 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      font-weight: bold;
-      color: #1E1B4B;
-      text-transform: uppercase;
-      transition: all 0.2s;
-    }
-    .letter-box.filled {
-      border-color: #A78BFA;
-      background: #EDE9FE;
-    }
-    .letter-box.correct {
-      border-color: #10B981;
-      background: #D1FAE5;
-      color: #065F46;
-      animation: pop 0.3s ease;
-    }
-    .letter-box.wrong {
-      border-color: #EF4444;
-      background: #FEE2E2;
-      color: #991B1B;
-      animation: shake 0.3s ease;
-    }
-    @keyframes pop {
-      50% { transform: scale(1.2); }
-    }
-    @keyframes shake {
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-    .keyboard {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 0.4rem;
-      margin-bottom: 1rem;
-    }
-    .key {
-      aspect-ratio: 1;
-      border: none;
-      border-radius: 0.5rem;
-      font-size: 1.1rem;
-      font-weight: bold;
-      cursor: pointer;
-      background: linear-gradient(135deg, #F3F4F6, #E5E7EB);
-      color: #374151;
-      transition: all 0.15s;
-      text-transform: uppercase;
-    }
-    .key:hover {
-      background: linear-gradient(135deg, #FDE68A, #FCD34D);
-      transform: scale(1.1);
-    }
-    .key:active {
-      transform: scale(0.95);
-    }
-    .key.used {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-    .key.backspace {
-      grid-column: span 2;
-      aspect-ratio: auto;
-      padding: 0.5rem;
-      background: linear-gradient(135deg, #FCA5A5, #EF4444);
-      color: white;
-    }
-    .actions {
-      display: flex;
-      gap: 1rem;
-      justify-content: center;
-      margin-bottom: 1rem;
-    }
-    .btn {
-      padding: 0.75rem 1.5rem;
-      border: none;
-      border-radius: 1rem;
-      font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #6C67BD, #D97706);
-      color: white;
-    }
-    .btn-primary:hover {
-      transform: scale(1.05);
-      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
-    }
-    .btn-secondary {
-      background: #E5E7EB;
-      color: #374151;
-    }
-    .btn-hint {
-      background: linear-gradient(135deg, #8B5CF6, #7C3AED);
-      color: white;
-    }
-    .message {
-      text-align: center;
-      padding: 1rem;
-      border-radius: 1rem;
-      font-weight: bold;
-      margin-bottom: 1rem;
-      display: none;
-    }
-    .message.success {
-      display: block;
-      background: #D1FAE5;
-      color: #065F46;
-    }
-    .message.error {
-      display: block;
-      background: #FEE2E2;
-      color: #991B1B;
-    }
-    .difficulty {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-    }
-    .diff-btn {
-      padding: 0.5rem 1rem;
-      border: 2px solid #E5E7EB;
-      border-radius: 0.75rem;
-      background: white;
-      cursor: pointer;
-      font-weight: bold;
-      transition: all 0.2s;
-    }
-    .diff-btn.active {
-      border-color: #6C67BD;
-      background: #FEF3C7;
-      color: #D97706;
-    }
-    .lives {
-      display: flex;
-      justify-content: center;
-      gap: 0.25rem;
-      margin-bottom: 1rem;
-    }
-    .life {
-      font-size: 1.5rem;
-      transition: all 0.3s;
-    }
-    .life.lost {
-      opacity: 0.2;
-      transform: scale(0.8);
-    }
-    .audio-btn {
-      background: linear-gradient(135deg, #3B82F6, #2563EB);
-      color: white;
-      border: none;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      font-size: 1.5rem;
-      cursor: pointer;
-      margin: 1rem auto;
-      display: block;
-      transition: all 0.2s;
-      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
-    }
-    .audio-btn:hover {
-      transform: scale(1.1);
-    }
-    .audio-btn:active {
-      transform: scale(0.95);
-    }
-  
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body>
-  <div class="game-container">
-    <h1><span class="bee-icon">🐝</span> Soletrando</h1>
-    <p class="subtitle">Ouça a palavra e escreva corretamente!</p>
-
-    <div class="difficulty">
-      <button class="diff-btn active" data-level="easy">Fácil (4-5 letras)</button>
-      <button class="diff-btn" data-level="medium">Médio (6-7 letras)</button>
-      <button class="diff-btn" data-level="hard">Difícil (8+ letras)</button>
-    </div>
-
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-value" id="score">0</div>
-        <div class="stat-label">Pontos</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="streak">0</div>
-        <div class="stat-label">Sequência</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="level">1</div>
-        <div class="stat-label">Nível</div>
-      </div>
-    </div>
-
-    <div class="lives" id="lives">
-      <span class="life">❤️</span>
-      <span class="life">❤️</span>
-      <span class="life">❤️</span>
-    </div>
-
-    <div class="word-display">
-      <span class="category" id="category">Animais</span>
-      <div class="word-image" id="wordImage">🐕</div>
-      <p class="hint" id="hint">Melhor amigo do homem</p>
-      <button class="audio-btn" id="audioBtn" title="Ouvir palavra">🔊</button>
-      <div class="letter-boxes" id="letterBoxes"></div>
-    </div>
-
-    <div class="message" id="message"></div>
-
-    <div class="keyboard" id="keyboard"></div>
-
-    <div class="actions">
-      <button class="btn btn-hint" id="hintBtn">💡 Dica</button>
-      <button class="btn btn-primary" id="skipBtn">⏭️ Pular</button>
-      <button class="btn btn-secondary" onclick="resetGame()">🔄 Reiniciar</button>
-    </div>
-  </div>
-
-  <script src="eai-wallet.js"></script>
-  <script src="eai-counter.js"></script>
-  <script>document.addEventListener('DOMContentLoaded', () => initEaiCounter('spelling-bee'));</script>
-  <script>
-    const words = {
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Soletrando - EAI Games</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{background:linear-gradient(135deg,#fcd34d 0,#6c67bd 50%,#d97706 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif;padding:1rem}.game-container{background:#fff;border-radius:2rem;padding:2rem;max-width:600px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}h1{text-align:center;color:#d97706;font-size:2rem;margin-bottom:.5rem;display:flex;align-items:center;justify-content:center;gap:.5rem}.subtitle{text-align:center;color:#666;margin-bottom:1.5rem}.bee-icon{font-size:2.5rem;animation:fly 2s ease-in-out infinite}@keyframes fly{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-10px) rotate(5deg)}}.stats{display:flex;justify-content:center;gap:2rem;margin-bottom:1.5rem}.stat{text-align:center;background:linear-gradient(135deg,#fef3c7,#fde68a);padding:.75rem 1.5rem;border-radius:1rem}.stat-value{font-size:1.5rem;font-weight:700;color:#d97706}.stat-label{font-size:.8rem;color:#92400e}.word-display{background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:1.5rem;padding:2rem;text-align:center;margin-bottom:1.5rem}.category{background:#6c67bd;color:#fff;display:inline-block;padding:.25rem 1rem;border-radius:1rem;font-size:.85rem;margin-bottom:1rem}.hint{color:#a5b4fc;font-size:1.1rem;margin-bottom:1rem}.word-image{font-size:4rem;margin:1rem 0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}.letter-boxes{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}.letter-box{width:45px;height:55px;background:#fff;border:3px solid #c7d2fe;border-radius:.75rem;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:#1e1b4b;text-transform:uppercase;transition:all .2s}.letter-box.filled{border-color:#a78bfa;background:#ede9fe}.letter-box.correct{border-color:#10b981;background:#d1fae5;color:#065f46;animation:pop .3s ease}.letter-box.wrong{border-color:#ef4444;background:#fee2e2;color:#991b1b;animation:shake .3s ease}@keyframes pop{50%{transform:scale(1.2)}}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.keyboard{display:grid;grid-template-columns:repeat(10,1fr);gap:.4rem;margin-bottom:1rem}.key{aspect-ratio:1;border:none;border-radius:.5rem;font-size:1.1rem;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#f3f4f6,#e5e7eb);color:#374151;transition:all .15s;text-transform:uppercase}.key:hover{background:linear-gradient(135deg,#fde68a,#fcd34d);transform:scale(1.1)}.key:active{transform:scale(.95)}.key.used{opacity:.4;cursor:not-allowed}.key.backspace{grid-column:span 2;aspect-ratio:auto;padding:.5rem;background:linear-gradient(135deg,#fca5a5,#ef4444);color:#fff}.actions{display:flex;gap:1rem;justify-content:center;margin-bottom:1rem}.btn{padding:.75rem 1.5rem;border:none;border-radius:1rem;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s}.btn-primary{background:linear-gradient(135deg,#6c67bd,#d97706);color:#fff}.btn-primary:hover{transform:scale(1.05);box-shadow:0 4px 15px rgba(245,158,11,.4)}.btn-secondary{background:#e5e7eb;color:#374151}.btn-hint{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff}.message{text-align:center;padding:1rem;border-radius:1rem;font-weight:700;margin-bottom:1rem;display:none}.message.success{display:block;background:#d1fae5;color:#065f46}.message.error{display:block;background:#fee2e2;color:#991b1b}.difficulty{display:flex;justify-content:center;gap:.5rem;margin-bottom:1rem}.diff-btn{padding:.5rem 1rem;border:2px solid #e5e7eb;border-radius:.75rem;background:#fff;cursor:pointer;font-weight:700;transition:all .2s}.diff-btn.active{border-color:#6c67bd;background:#fef3c7;color:#d97706}.lives{display:flex;justify-content:center;gap:.25rem;margin-bottom:1rem}.life{font-size:1.5rem;transition:all .3s}.life.lost{opacity:.2;transform:scale(.8)}.audio-btn{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;width:60px;height:60px;border-radius:50%;font-size:1.5rem;cursor:pointer;margin:1rem auto;display:block;transition:all .2s;box-shadow:0 4px 15px rgba(59,130,246,.4)}.audio-btn:hover{transform:scale(1.1)}.audio-btn:active{transform:scale(.95)}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="game-container"> <h1><span class="bee-icon">🐝</span> Soletrando</h1> <p class="subtitle">Ouça a palavra e escreva corretamente!</p> <div class="difficulty"> <button class="diff-btn active" data-level="easy">Fácil (4-5 letras)</button> <button class="diff-btn" data-level="medium">Médio (6-7 letras)</button> <button class="diff-btn" data-level="hard">Difícil (8+ letras)</button> </div> <div class="stats"> <div class="stat"> <div class="stat-value" id="score">0</div> <div class="stat-label">Pontos</div> </div> <div class="stat"> <div class="stat-value" id="streak">0</div> <div class="stat-label">Sequência</div> </div> <div class="stat"> <div class="stat-value" id="level">1</div> <div class="stat-label">Nível</div> </div> </div> <div class="lives" id="lives"> <span class="life">❤️</span> <span class="life">❤️</span> <span class="life">❤️</span> </div> <div class="word-display"> <span class="category" id="category">Animais</span> <div class="word-image" id="wordImage">🐕</div> <p class="hint" id="hint">Melhor amigo do homem</p> <button class="audio-btn" id="audioBtn" title="Ouvir palavra">🔊</button> <div class="letter-boxes" id="letterBoxes"></div> </div> <div class="message" id="message"></div> <div class="keyboard" id="keyboard"></div> <div class="actions"> <button class="btn btn-hint" id="hintBtn">💡 Dica</button> <button class="btn btn-primary" id="skipBtn">⏭️ Pular</button> <button class="btn btn-secondary" onclick="resetGame()">🔄 Reiniciar</button> </div> </div> <script src="eai-wallet.js"></script> <script src="eai-counter.js"></script> <script>document.addEventListener('DOMContentLoaded', () => initEaiCounter('spelling-bee'));</script> <script> const words = {
       easy: [
         { word: 'gato', category: 'Animais', image: '🐱', hint: 'Mia e adora dormir' },
         { word: 'casa', category: 'Lugares', image: '🏠', hint: 'Onde moramos' },
@@ -377,7 +43,7 @@
         { word: 'urso', category: 'Animais', image: '🐻', hint: 'Grande e peludo' },
         { word: 'pera', category: 'Frutas', image: '🍐', hint: 'Fruta verde' },
         { word: 'mapa', category: 'Escola', image: '🗺️', hint: 'Mostra lugares' },
-        { word: 'luva', category: 'Roupas', image: '🧤', hint: 'Esquenta as mêos' },
+        { word: 'luva', category: 'Roupas', image: '🧤', hint: 'Esquenta as mãos' },
         { word: 'nave', category: 'Veículos', image: '🚀', hint: 'Vai ao espaço' },
         { word: 'flor', category: 'Natureza', image: '🌸', hint: 'Nasce no jardim' },
       ],
@@ -390,12 +56,12 @@
         { word: 'janeiro', category: 'Meses', image: '📅', hint: 'Primeiro mês' },
         { word: 'estrela', category: 'Espaço', image: '⭐', hint: 'Brilha no céu' },
         { word: 'morcego', category: 'Animais', image: '🦇', hint: 'Voa à noite' },
-        { word: 'violêo', category: 'Música', image: '🎸', hint: 'Instrumento musical' },
+        { word: 'violão', category: 'Música', image: '🎸', hint: 'Instrumento musical' },
         { word: 'nuvem', category: 'Natureza', image: '☁️', hint: 'Flutua no céu' },
         { word: 'baleia', category: 'Animais', image: '🐋', hint: 'Maior mamífero' },
         { word: 'foguete', category: 'Espaço', image: '🚀', hint: 'Vai para o espaço' },
         { word: 'morango', category: 'Frutas', image: '🍓', hint: 'Fruta vermelha' },
-        { word: 'coraçêo', category: 'Corpo', image: '❤️', hint: 'Bombeia sangue' },
+        { word: 'coração', category: 'Corpo', image: '❤️', hint: 'Bombeia sangue' },
         { word: 'presente', category: 'Festa', image: '🎁', hint: 'Damos no aniversário' },
       ],
       hard: [
@@ -616,7 +282,7 @@
 
     function gameOver() {
       document.getElementById('message').className = 'message error';
-      document.getElementById('message').textContent = `Fim de jogo! Pontuaçêo: ${score}`;
+      document.getElementById('message').textContent = `Fim de jogo! Pontuação: ${score}`;
 
       // Final rewards
       if (score >= 100) {
@@ -685,8 +351,45 @@
 
     // Initialize
     initKeyboard();
-    startRound();
-  </script>
-<script src="eai-header.js"></script>
-</body>
-</html>
+    startRound(); </script> <script src="eai-header.js"></script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

@@ -1,181 +1,4 @@
-/**
- * EAI Economy System v2.0
- * Sistema completo de economia para jogos EAI
- * Documentaçêo: /docs/EAI-ECONOMY.md
- */
-
-const EAI = (function() {
-  // === STORAGE KEYS ===
-  const KEYS = {
-    wallet: 'eai_wallet',
-    progress: 'eai_progress',
-    inventory: 'eai_inventory',
-    stats: 'eai_stats'
-  };
-
-  // === CONFIGURAÇêO ===
-  const CONFIG = {
-    currency: {
-      coin: { value: 1, icon: '🪙', name: 'Moedas', color: '#CD7F32' },
-      diamond: { value: 100, icon: '💎', name: 'Diamantes', color: '#00D4FF' },
-      gold: { value: 1000, icon: '🥇', name: 'Ouro', color: '#FFD700' }
-    },
-    multipliers: {
-      perfect: { min: 100, mult: 3, label: 'PERFEITO!' },
-      excellent: { min: 90, mult: 2, label: 'Excelente!' },
-      normal: { min: 0, mult: 1, label: '' }
-    },
-    gameTypes: {
-      quiz: { baseReward: 2, completionBonus: 10 },
-      arcade: { baseReward: 1, completionBonus: 5 },
-      puzzle: { baseReward: 3, completionBonus: 15 },
-      memory: { baseReward: 2, completionBonus: 10 }
-    },
-    penalties: {
-      simple: 1,
-      grave: 2,
-      gameOver: 5
-    },
-    timeBonus: {
-      playMinutes: 5,      // A cada 5 min
-      playReward: 1,       // +1 moeda
-      sessionMinutes: 30,  // A cada 30 min
-      sessionReward: 1     // +1 diamante
-    }
-  };
-
-  // === WALLET ===
-  function getWallet() {
-    try {
-      const data = localStorage.getItem(KEYS.wallet);
-      if (data) {
-        const parsed = JSON.parse(data);
-        return {
-          coins: parsed.coins || 0,
-          diamonds: parsed.diamonds || 0,
-          gold: parsed.gold || 0,
-          totalEarned: parsed.totalEarned || { coins: 0, diamonds: 0, gold: 0 }
-        };
-      }
-    } catch (e) {}
-    return { coins: 0, diamonds: 0, gold: 0, totalEarned: { coins: 0, diamonds: 0, gold: 0 } };
-  }
-
-  function saveWallet(wallet) {
-    wallet.lastUpdated = new Date().toISOString();
-    localStorage.setItem(KEYS.wallet, JSON.stringify(wallet));
-  }
-
-  function addCoins(amount) {
-    const wallet = getWallet();
-    wallet.coins += amount;
-    wallet.totalEarned.coins += amount;
-    saveWallet(wallet);
-    return wallet;
-  }
-
-  function removeCoins(amount) {
-    const wallet = getWallet();
-    if (wallet.coins < amount) return false;
-    wallet.coins -= amount;
-    saveWallet(wallet);
-    return true;
-  }
-
-  function addDiamonds(amount) {
-    const wallet = getWallet();
-    wallet.diamonds += amount;
-    wallet.totalEarned.diamonds += amount;
-    saveWallet(wallet);
-    return wallet;
-  }
-
-  function addGold(amount) {
-    const wallet = getWallet();
-    wallet.gold += amount;
-    wallet.totalEarned.gold += amount;
-    saveWallet(wallet);
-    return wallet;
-  }
-
-  function canAfford(type, amount) {
-    const wallet = getWallet();
-    return wallet[type + 's'] >= amount;
-  }
-
-  function getTotalInCoins() {
-    const wallet = getWallet();
-    return wallet.coins +
-           (wallet.diamonds * CONFIG.currency.diamond.value) +
-           (wallet.gold * CONFIG.currency.gold.value);
-  }
-
-  // === SISTEMA DE PONTUAÇêO ===
-  function calculateReward(options) {
-    const {
-      correct = 0,
-      total = 1,
-      gameType = 'quiz',
-      includeCompletion = true
-    } = options;
-
-    const gameConfig = CONFIG.gameTypes[gameType] || CONFIG.gameTypes.quiz;
-    const percentage = (correct / total) * 100;
-    const errors = total - correct;
-
-    // Determinar multiplicador
-    let multiplier = 1;
-    let label = '';
-
-    if (percentage === 100) {
-      multiplier = CONFIG.multipliers.perfect.mult;
-      label = CONFIG.multipliers.perfect.label;
-    } else if (percentage >= 90) {
-      multiplier = CONFIG.multipliers.excellent.mult;
-      label = CONFIG.multipliers.excellent.label;
-    }
-
-    // Calcular ganhos
-    const baseGain = correct * gameConfig.baseReward;
-    const completionBonus = includeCompletion ? gameConfig.completionBonus : 0;
-    const subtotal = (baseGain + completionBonus) * multiplier;
-
-    // Penalidades
-    const penalty = errors * CONFIG.penalties.simple;
-
-    // Total (nunca negativo)
-    const total_reward = Math.max(0, subtotal - penalty);
-
-    return {
-      correct,
-      total,
-      percentage: Math.round(percentage),
-      multiplier,
-      label,
-      baseGain,
-      completionBonus,
-      penalty,
-      total: total_reward
-    };
-  }
-
-  function applyPenalty(amount) {
-    const wallet = getWallet();
-    wallet.coins = Math.max(0, wallet.coins - amount);
-    saveWallet(wallet);
-    showToast(`-${amount}`, 'coins', 'penalty');
-    return wallet;
-  }
-
-  // === UI - TOASTS ===
-  let toastContainer = null;
-
-  function ensureToastContainer() {
-    if (toastContainer) return toastContainer;
-
-    toastContainer = document.createElement('div');
-    toastContainer.id = 'eai-toast-container';
-    toastContainer.style.cssText = `
+const EAI=function(){const x={wallet:"eai_wallet",progress:"eai_progress",inventory:"eai_inventory",stats:"eai_stats"},a={currency:{coin:{value:1,icon:"\u{1FA99}",name:"Moedas",color:"#CD7F32"},diamond:{value:100,icon:"\u{1F48E}",name:"Diamantes",color:"#00D4FF"},gold:{value:1e3,icon:"\u{1F947}",name:"Ouro",color:"#FFD700"}},multipliers:{perfect:{min:100,mult:3,label:"PERFEITO!"},excellent:{min:90,mult:2,label:"Excelente!"},normal:{min:0,mult:1,label:""}},gameTypes:{quiz:{baseReward:2,completionBonus:10},arcade:{baseReward:1,completionBonus:5},puzzle:{baseReward:3,completionBonus:15},memory:{baseReward:2,completionBonus:10}},penalties:{simple:1,grave:2,gameOver:5},timeBonus:{playMinutes:5,playReward:1,sessionMinutes:30,sessionReward:1}};function r(){try{const t=localStorage.getItem(x.wallet);if(t){const e=JSON.parse(t);return{coins:e.coins||0,diamonds:e.diamonds||0,gold:e.gold||0,totalEarned:e.totalEarned||{coins:0,diamonds:0,gold:0}}}}catch(t){}return{coins:0,diamonds:0,gold:0,totalEarned:{coins:0,diamonds:0,gold:0}}}function c(t){t.lastUpdated=new Date().toISOString(),localStorage.setItem(x.wallet,JSON.stringify(t))}function g(t){const e=r();return e.coins+=t,e.totalEarned.coins+=t,c(e),e}function F(t){const e=r();return e.coins<t?!1:(e.coins-=t,c(e),!0)}function w(t){const e=r();return e.diamonds+=t,e.totalEarned.diamonds+=t,c(e),e}function h(t){const e=r();return e.gold+=t,e.totalEarned.gold+=t,c(e),e}function M(t,e){return r()[t+"s"]>=e}function v(){const t=r();return t.coins+t.diamonds*a.currency.diamond.value+t.gold*a.currency.gold.value}function C(t){const{correct:e=0,total:n=1,gameType:o="quiz",includeCompletion:i=!0}=t,s=a.gameTypes[o]||a.gameTypes.quiz,u=e/n*100,$=n-e;let p=1,b="";u===100?(p=a.multipliers.perfect.mult,b=a.multipliers.perfect.label):u>=90&&(p=a.multipliers.excellent.mult,b=a.multipliers.excellent.label);const R=e*s.baseReward,k=i?s.completionBonus:0,G=(R+k)*p,z=$*a.penalties.simple,W=Math.max(0,G-z);return{correct:e,total:n,percentage:Math.round(u),multiplier:p,label:b,baseGain:R,completionBonus:k,penalty:z,total:W}}function L(t){const e=r();return e.coins=Math.max(0,e.coins-t),c(e),f(`-${t}`,"coins","penalty"),e}let l=null;function E(){return l||(l=document.createElement("div"),l.id="eai-toast-container",l.style.cssText=`
       position: fixed;
       top: 80px;
       right: 20px;
@@ -184,20 +7,8 @@ const EAI = (function() {
       flex-direction: column;
       gap: 8px;
       pointer-events: none;
-    `;
-    document.body.appendChild(toastContainer);
-    return toastContainer;
-  }
-
-  function showToast(amount, type = 'coins', variant = 'reward') {
-    ensureToastContainer();
-
-    const currencyConfig = CONFIG.currency[type === 'coins' ? 'coin' : type] || CONFIG.currency.coin;
-    const isPositive = variant !== 'penalty';
-
-    const toast = document.createElement('div');
-    toast.style.cssText = `
-      background: ${isPositive ? 'linear-gradient(135deg, #10B981, #059669)' : 'linear-gradient(135deg, #EF4444, #DC2626)'};
+    `,document.body.appendChild(l),l)}function f(t,e="coins",n="reward"){E();const o=a.currency[e==="coins"?"coin":e]||a.currency.coin,i=n!=="penalty",s=document.createElement("div");s.style.cssText=`
+      background: ${i?"linear-gradient(135deg, #10B981, #059669)":"linear-gradient(135deg, #EF4444, #DC2626)"};
       color: white;
       padding: 8px 16px;
       border-radius: 12px;
@@ -209,23 +20,7 @@ const EAI = (function() {
       box-shadow: 0 4px 15px rgba(0,0,0,0.3);
       animation: eaiToastIn 0.3s ease, eaiToastOut 0.3s ease 1.2s forwards;
       font-family: system-ui, sans-serif;
-    `;
-
-    const sign = isPositive ? '+' : '';
-    toast.innerHTML = `${currencyConfig.icon} ${sign}${amount}`;
-
-    toastContainer.appendChild(toast);
-
-    setTimeout(() => toast.remove(), 1500);
-  }
-
-  function showRewardWithMultiplier(amount, multiplier = 1, type = 'coins') {
-    ensureToastContainer();
-
-    const currencyConfig = CONFIG.currency[type === 'coins' ? 'coin' : type] || CONFIG.currency.coin;
-
-    const toast = document.createElement('div');
-    toast.style.cssText = `
+    `;const u=i?"+":"";s.innerHTML=`${o.icon} ${u}${t}`,l.appendChild(s),setTimeout(()=>s.remove(),1500)}function T(t,e=1,n="coins"){E();const o=a.currency[n==="coins"?"coin":n]||a.currency.coin,i=document.createElement("div");i.style.cssText=`
       background: linear-gradient(135deg, #10B981, #059669);
       color: white;
       padding: 10px 18px;
@@ -238,26 +33,7 @@ const EAI = (function() {
       box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
       animation: eaiToastIn 0.3s ease, eaiToastOut 0.3s ease 1.7s forwards;
       font-family: system-ui, sans-serif;
-    `;
-
-    let html = `${currencyConfig.icon} +${amount}`;
-    if (multiplier > 1) {
-      html += ` <span style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 6px; font-size: 0.85rem;">${multiplier}x</span>`;
-    }
-    toast.innerHTML = html;
-
-    toastContainer.appendChild(toast);
-
-    setTimeout(() => toast.remove(), 2000);
-  }
-
-  // Injetar estilos de animaçêo
-  function injectStyles() {
-    if (document.getElementById('eai-economy-styles')) return;
-
-    const style = document.createElement('style');
-    style.id = 'eai-economy-styles';
-    style.textContent = `
+    `;let s=`${o.icon} +${t}`;e>1&&(s+=` <span style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 6px; font-size: 0.85rem;">${e}x</span>`),i.innerHTML=s,l.appendChild(i),setTimeout(()=>i.remove(),2e3)}function S(){if(document.getElementById("eai-economy-styles"))return;const t=document.createElement("style");t.id="eai-economy-styles",t.textContent=`
       @keyframes eaiToastIn {
         from { transform: translateX(100px); opacity: 0; }
         to { transform: translateX(0); opacity: 1; }
@@ -266,40 +42,7 @@ const EAI = (function() {
         from { transform: translateX(0); opacity: 1; }
         to { transform: translateX(100px); opacity: 0; }
       }
-    `;
-    document.head.appendChild(style);
-  }
-
-  // === RECOMPENSA COMPLETA ===
-  function giveReward(type, amount, showAnimation = true) {
-    if (type === 'coins') addCoins(amount);
-    else if (type === 'diamonds') addDiamonds(amount);
-    else if (type === 'gold') addGold(amount);
-
-    if (showAnimation) {
-      showToast(amount, type, 'reward');
-    }
-
-    updateWalletDisplay();
-  }
-
-  function giveGameReward(options) {
-    const result = calculateReward(options);
-
-    if (result.total > 0) {
-      addCoins(result.total);
-      showRewardWithMultiplier(result.total, result.multiplier, 'coins');
-    }
-
-    updateWalletDisplay();
-    return result;
-  }
-
-  // === BAÚ DO TESOURO ===
-  function createTreasureChest() {
-    injectStyles();
-
-    const styles = `
+    `,document.head.appendChild(t)}function y(t,e,n=!0){t==="coins"?g(e):t==="diamonds"?w(e):t==="gold"&&h(e),n&&f(e,t,"reward"),m()}function O(t){const e=C(t);return e.total>0&&(g(e.total),T(e.total,e.multiplier,"coins")),m(),e}function B(){S();const t=`
       .eai-chest-btn {
         position: fixed;
         bottom: 20px;
@@ -408,38 +151,22 @@ const EAI = (function() {
         font-family: system-ui, sans-serif;
       }
       .eai-chest-close:hover { background: rgba(255,255,255,0.25); }
-    `;
-
-    const styleEl = document.createElement('style');
-    styleEl.textContent = styles;
-    document.head.appendChild(styleEl);
-
-    // Botêo do baú
-    const chestBtn = document.createElement('button');
-    chestBtn.className = 'eai-chest-btn';
-    chestBtn.innerHTML = '🎁';
-    chestBtn.title = 'Baú do Tesouro';
-    document.body.appendChild(chestBtn);
-
-    // Modal
-    const modal = document.createElement('div');
-    modal.className = 'eai-chest-modal';
-    modal.innerHTML = `
+    `,e=document.createElement("style");e.textContent=t,document.head.appendChild(e);const n=document.createElement("button");n.className="eai-chest-btn",n.innerHTML="\u{1F381}",n.title="Ba\xFA do Tesouro",document.body.appendChild(n);const o=document.createElement("div");o.className="eai-chest-modal",o.innerHTML=`
       <div class="eai-chest-content">
-        <div class="eai-chest-title">🏆 Baú do Tesouro</div>
+        <div class="eai-chest-title">\u{1F3C6} Ba\xFA do Tesouro</div>
         <div class="eai-currency-grid">
           <div class="eai-currency-item coins">
-            <span class="eai-currency-icon">🪙</span>
+            <span class="eai-currency-icon">\u{1FA99}</span>
             <span class="eai-currency-value" id="wallet-coins">0</span>
             <span class="eai-currency-label">Moedas</span>
           </div>
           <div class="eai-currency-item diamonds">
-            <span class="eai-currency-icon">💎</span>
+            <span class="eai-currency-icon">\u{1F48E}</span>
             <span class="eai-currency-value" id="wallet-diamonds">0</span>
             <span class="eai-currency-label">Diamantes</span>
           </div>
           <div class="eai-currency-item gold">
-            <span class="eai-currency-icon">🥇</span>
+            <span class="eai-currency-icon">\u{1F947}</span>
             <span class="eai-currency-value" id="wallet-gold">0</span>
             <span class="eai-currency-label">Ouro</span>
           </div>
@@ -450,117 +177,4 @@ const EAI = (function() {
         </div>
         <button class="eai-chest-close">Fechar</button>
       </div>
-    `;
-    document.body.appendChild(modal);
-
-    // Events
-    chestBtn.addEventListener('click', () => {
-      updateWalletDisplay();
-      modal.classList.add('show');
-    });
-
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal || e.target.classList.contains('eai-chest-close')) {
-        modal.classList.remove('show');
-      }
-    });
-  }
-
-  function updateWalletDisplay() {
-    const wallet = getWallet();
-    const coinsEl = document.getElementById('wallet-coins');
-    const diamondsEl = document.getElementById('wallet-diamonds');
-    const goldEl = document.getElementById('wallet-gold');
-    const totalEl = document.getElementById('wallet-total');
-
-    if (coinsEl) coinsEl.textContent = wallet.coins.toLocaleString('pt-BR');
-    if (diamondsEl) diamondsEl.textContent = wallet.diamonds.toLocaleString('pt-BR');
-    if (goldEl) goldEl.textContent = wallet.gold.toLocaleString('pt-BR');
-    if (totalEl) totalEl.textContent = getTotalInCoins().toLocaleString('pt-BR');
-  }
-
-  // === TEMPO DE JOGO ===
-  let playTimeInterval = null;
-  let sessionStartTime = null;
-  let totalPlayMinutes = 0;
-
-  function startPlayTimer() {
-    if (playTimeInterval) return;
-
-    sessionStartTime = Date.now();
-    let lastRewardMinute = 0;
-    let lastDiamondMinute = 0;
-
-    playTimeInterval = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - sessionStartTime) / 60000);
-
-      // Bônus a cada 5 minutos
-      if (elapsed > 0 && elapsed % CONFIG.timeBonus.playMinutes === 0 && elapsed !== lastRewardMinute) {
-        lastRewardMinute = elapsed;
-        giveReward('coins', CONFIG.timeBonus.playReward);
-      }
-
-      // Diamante a cada 30 minutos
-      if (elapsed > 0 && elapsed % CONFIG.timeBonus.sessionMinutes === 0 && elapsed !== lastDiamondMinute) {
-        lastDiamondMinute = elapsed;
-        giveReward('diamonds', CONFIG.timeBonus.sessionReward);
-      }
-    }, 60000); // Check every minute
-  }
-
-  function stopPlayTimer() {
-    if (playTimeInterval) {
-      clearInterval(playTimeInterval);
-      playTimeInterval = null;
-    }
-  }
-
-  // === INICIALIZAÇêO ===
-  function init() {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => {
-        createTreasureChest();
-        startPlayTimer();
-      });
-    } else {
-      createTreasureChest();
-      startPlayTimer();
-    }
-  }
-
-  init();
-
-  // === API PÚBLICA ===
-  return {
-    // Wallet
-    getWallet,
-    addCoins,
-    removeCoins,
-    addDiamonds,
-    addGold,
-    canAfford,
-    getTotalInCoins,
-
-    // Pontuaçêo
-    calculateReward,
-    giveReward,
-    giveGameReward,
-    applyPenalty,
-
-    // UI
-    showToast,
-    showRewardWithMultiplier,
-    updateWalletDisplay,
-
-    // Config
-    CONFIG
-  };
-})();
-
-// Manter compatibilidade com código antigo
-const getWallet = EAI.getWallet;
-const addCoins = EAI.addCoins;
-const addDiamonds = EAI.addDiamonds;
-const addGold = EAI.addGold;
-const giveReward = EAI.giveReward;
-const getTotalInCoins = EAI.getTotalInCoins;
+    `,document.body.appendChild(o),n.addEventListener("click",()=>{m(),o.classList.add("show")}),o.addEventListener("click",i=>{(i.target===o||i.target.classList.contains("eai-chest-close"))&&o.classList.remove("show")})}function m(){const t=r(),e=document.getElementById("wallet-coins"),n=document.getElementById("wallet-diamonds"),o=document.getElementById("wallet-gold"),i=document.getElementById("wallet-total");e&&(e.textContent=t.coins.toLocaleString("pt-BR")),n&&(n.textContent=t.diamonds.toLocaleString("pt-BR")),o&&(o.textContent=t.gold.toLocaleString("pt-BR")),i&&(i.textContent=v().toLocaleString("pt-BR"))}let d=null,D=null,N=0;function I(){if(d)return;D=Date.now();let t=0,e=0;d=setInterval(()=>{const n=Math.floor((Date.now()-D)/6e4);n>0&&n%a.timeBonus.playMinutes===0&&n!==t&&(t=n,y("coins",a.timeBonus.playReward)),n>0&&n%a.timeBonus.sessionMinutes===0&&n!==e&&(e=n,y("diamonds",a.timeBonus.sessionReward))},6e4)}function _(){d&&(clearInterval(d),d=null)}function P(){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",()=>{B(),I()}):(B(),I())}return P(),{getWallet:r,addCoins:g,removeCoins:F,addDiamonds:w,addGold:h,canAfford:M,getTotalInCoins:v,calculateReward:C,giveReward:y,giveGameReward:O,applyPenalty:L,showToast:f,showRewardWithMultiplier:T,updateWalletDisplay:m,CONFIG:a}}(),getWallet=EAI.getWallet,addCoins=EAI.addCoins,addDiamonds=EAI.addDiamonds,addGold=EAI.addGold,giveReward=EAI.giveReward,getTotalInCoins=EAI.getTotalInCoins;

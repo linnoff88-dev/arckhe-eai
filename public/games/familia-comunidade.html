@@ -1,471 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Família e Comunidade - EAI</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
         }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            min-height: 100vh;
-            color: white;
-            padding: 10px;
-        }
-
-        .stats-bar {
-            display: flex;
-            justify-content: space-around;
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            padding: 10px;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .stat {
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: #feca57;
-        }
-
-        .stat-label {
-            font-size: 0.8em;
-            opacity: 0.8;
-        }
-
-        .medals-display {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-        }
-
-        .medal {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2em;
-            opacity: 0.3;
-            transition: all 0.3s;
-        }
-
-        .medal.earned {
-            opacity: 1;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
-        .medal-bronze { background: linear-gradient(135deg, #cd7f32, #8b4513); }
-        .medal-silver { background: linear-gradient(135deg, #c0c0c0, #808080); }
-        .medal-gold { background: linear-gradient(135deg, #ffd700, #daa520); }
-        .medal-diamond { background: linear-gradient(135deg, #b9f2ff, #00bfff); }
-
-        .game-area {
-            background: rgba(255,255,255,0.05);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 15px;
-        }
-
-        .theme-selector {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .theme-btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 1em;
-            transition: all 0.3s;
-            background: rgba(255,255,255,0.2);
-            color: white;
-        }
-
-        .theme-btn:hover, .theme-btn.active {
-            background: #4ecdc4;
-            transform: scale(1.05);
-        }
-
-        .question-container {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .question-image {
-            font-size: 4em;
-            margin-bottom: 15px;
-        }
-
-        .question-text {
-            font-size: 1.3em;
-            margin-bottom: 20px;
-        }
-
-        .options-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .option-btn {
-            padding: 15px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 15px;
-            background: rgba(255,255,255,0.1);
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 1em;
-        }
-
-        .option-btn:hover {
-            background: rgba(255,255,255,0.2);
-            transform: translateY(-2px);
-        }
-
-        .option-btn.correct {
-            background: #27ae60;
-            border-color: #27ae60;
-        }
-
-        .option-btn.wrong {
-            background: #e74c3c;
-            border-color: #e74c3c;
-        }
-
-        .option-emoji {
-            font-size: 2em;
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .family-tree {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 20px;
-            padding: 20px;
-        }
-
-        .tree-level {
-            display: flex;
-            gap: 30px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .family-member {
-            text-align: center;
-            padding: 15px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            min-width: 100px;
-            cursor: pointer;
-            transition: all 0.3s;
-            border: 3px solid transparent;
-        }
-
-        .family-member:hover {
-            background: rgba(255,255,255,0.2);
-        }
-
-        .family-member.selected {
-            border-color: #feca57;
-            background: rgba(254, 202, 87, 0.2);
-        }
-
-        .family-member.correct {
-            border-color: #27ae60;
-            background: rgba(39, 174, 96, 0.2);
-        }
-
-        .family-member.wrong {
-            border-color: #e74c3c;
-            background: rgba(231, 76, 60, 0.2);
-        }
-
-        .member-icon {
-            font-size: 2.5em;
-        }
-
-        .member-name {
-            margin-top: 5px;
-            font-size: 0.9em;
-        }
-
-        .community-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            max-width: 500px;
-            margin: 0 auto 20px;
-        }
-
-        .community-place {
-            padding: 15px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            border: 3px solid transparent;
-        }
-
-        .community-place:hover {
-            background: rgba(255,255,255,0.2);
-        }
-
-        .community-place.selected {
-            border-color: #feca57;
-        }
-
-        .community-place.correct {
-            border-color: #27ae60;
-            background: rgba(39, 174, 96, 0.3);
-        }
-
-        .community-place.wrong {
-            border-color: #e74c3c;
-            background: rgba(231, 76, 60, 0.3);
-        }
-
-        .place-icon {
-            font-size: 2em;
-        }
-
-        .place-name {
-            margin-top: 5px;
-            font-size: 0.8em;
-        }
-
-        .feedback {
-            text-align: center;
-            padding: 15px;
-            border-radius: 10px;
-            margin: 15px 0;
-            font-size: 1.1em;
-            display: none;
-        }
-
-        .feedback.show {
-            display: block;
-            animation: fadeIn 0.5s;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .feedback.correct {
-            background: rgba(39, 174, 96, 0.3);
-        }
-
-        .feedback.wrong {
-            background: rgba(231, 76, 60, 0.3);
-        }
-
-        .fun-fact {
-            background: rgba(155, 89, 182, 0.3);
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 15px;
-            text-align: center;
-            display: none;
-        }
-
-        .fun-fact.show {
-            display: block;
-        }
-
-        .fun-fact-icon {
-            font-size: 1.5em;
-            margin-right: 5px;
-        }
-
-        .next-btn {
-            display: none;
-            margin: 20px auto;
-            padding: 15px 40px;
-            font-size: 1.2em;
-            background: linear-gradient(135deg, #4ecdc4, #44a08d);
-            border: none;
-            border-radius: 25px;
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .next-btn:hover {
-            transform: scale(1.05);
-        }
-
-        .next-btn.show {
-            display: block;
-        }
-
-        .progress-bar {
-            background: rgba(255,255,255,0.2);
-            border-radius: 10px;
-            height: 10px;
-            margin-bottom: 15px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #4ecdc4, #44a08d);
-            border-radius: 10px;
-            transition: width 0.5s;
-        }
-
-        .result-screen {
-            display: none;
-            text-align: center;
-            padding: 30px;
-        }
-
-        .result-screen.show {
-            display: block;
-        }
-
-        .result-title {
-            font-size: 2em;
-            margin-bottom: 20px;
-        }
-
-        .result-score {
-            font-size: 3em;
-            color: #feca57;
-            margin: 20px 0;
-        }
-
-        .result-message {
-            font-size: 1.2em;
-            margin-bottom: 30px;
-        }
-
-        .play-again-btn {
-            padding: 15px 40px;
-            font-size: 1.2em;
-            background: linear-gradient(135deg, #4ecdc4, #44a08d);
-            border: none;
-            border-radius: 25px;
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .play-again-btn:hover {
-            transform: scale(1.05);
-        }
-
-        .level-display {
-            text-align: center;
-            margin-bottom: 15px;
-            font-size: 1.2em;
-        }
-
-        .level-display span {
-            color: #feca57;
-            font-weight: bold;
-        }
-
-        @media (max-width: 500px) {
-            .options-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .community-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="stats-bar">
-        <div class="stat">
-            <div class="stat-value" id="points">0</div>
-            <div class="stat-label">Pontos</div>
-        </div>
-        <div class="stat">
-            <div class="stat-value" id="level">1</div>
-            <div class="stat-label">Nível</div>
-        </div>
-        <div class="stat">
-            <div class="stat-value" id="streak">0</div>
-            <div class="stat-label">Sequência</div>
-        </div>
-        <div class="stat">
-            <div class="stat-value" id="accuracy">0%</div>
-            <div class="stat-label">Precisêo</div>
-        </div>
-    </div>
-
-    <div class="medals-display">
-        <div class="medal medal-bronze" id="medal-bronze" title="Iniciante: 100 pontos">🏅</div>
-        <div class="medal medal-silver" id="medal-silver" title="Dedicado: 500 pontos">🥈</div>
-        <div class="medal medal-gold" id="medal-gold" title="Expert: 1000 pontos">🥇</div>
-        <div class="medal medal-diamond" id="medal-diamond" title="Mestre: 2000 pontos">💎</div>
-    </div>
-
-    <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill"></div>
-    </div>
-
-    <div class="game-area">
-        <div class="theme-selector">
-            <button class="theme-btn active" data-theme="family">👨‍👩‍👧‍👦 Família</button>
-            <button class="theme-btn" data-theme="community">🏘️ Comunidade</button>
-            <button class="theme-btn" data-theme="roles">👷 Profissões</button>
-        </div>
-
-        <div class="level-display">Tema: <span id="current-theme">Família</span></div>
-
-        <div id="question-area"></div>
-
-        <div class="feedback" id="feedback"></div>
-        <div class="fun-fact" id="fun-fact"></div>
-
-        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próxima Pergunta →</button>
-    </div>
-
-    <div class="result-screen" id="result-screen">
-        <div class="result-title">🎉 Rodada Completa!</div>
-        <div class="result-score" id="result-score">0</div>
-        <div class="result-message" id="result-message"></div>
-        <button class="play-again-btn" onclick="startNewRound()">Jogar Novamente 🔄</button>
-    </div>
-
-    <script>
-        // Game State
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Família e Comunidade - EAI</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#1a1a2e 0,#16213e 50%,#0f3460 100%);min-height:100vh;color:#fff;padding:10px}.stats-bar{display:flex;justify-content:space-around;background:rgba(255,255,255,.1);border-radius:15px;padding:10px;margin-bottom:15px;flex-wrap:wrap;gap:10px}.stat{text-align:center}.stat-value{font-size:1.5em;font-weight:700;color:#feca57}.stat-label{font-size:.8em;opacity:.8}.medals-display{display:flex;justify-content:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}.medal{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2em;opacity:.3;transition:all .3s}.medal.earned{opacity:1;animation:pulse 2s infinite}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}.medal-bronze{background:linear-gradient(135deg,#cd7f32,#8b4513)}.medal-silver{background:linear-gradient(135deg,silver,grey)}.medal-gold{background:linear-gradient(135deg,gold,#daa520)}.medal-diamond{background:linear-gradient(135deg,#b9f2ff,#00bfff)}.game-area{background:rgba(255,255,255,.05);border-radius:20px;padding:20px;margin-bottom:15px}.theme-selector{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}.theme-btn{padding:10px 20px;border:none;border-radius:10px;cursor:pointer;font-size:1em;transition:all .3s;background:rgba(255,255,255,.2);color:#fff}.theme-btn.active,.theme-btn:hover{background:#4ecdc4;transform:scale(1.05)}.question-container{text-align:center;margin-bottom:20px}.question-image{font-size:4em;margin-bottom:15px}.question-text{font-size:1.3em;margin-bottom:20px}.options-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;max-width:600px;margin:0 auto}.option-btn{padding:15px;border:2px solid rgba(255,255,255,.3);border-radius:15px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;transition:all .3s;font-size:1em}.option-btn:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}.option-btn.correct{background:#27ae60;border-color:#27ae60}.option-btn.wrong{background:#e74c3c;border-color:#e74c3c}.option-emoji{font-size:2em;display:block;margin-bottom:5px}.family-tree{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px}.tree-level{display:flex;gap:30px;justify-content:center;flex-wrap:wrap}.family-member{text-align:center;padding:15px;background:rgba(255,255,255,.1);border-radius:15px;min-width:100px;cursor:pointer;transition:all .3s;border:3px solid transparent}.family-member:hover{background:rgba(255,255,255,.2)}.family-member.selected{border-color:#feca57;background:rgba(254,202,87,.2)}.family-member.correct{border-color:#27ae60;background:rgba(39,174,96,.2)}.family-member.wrong{border-color:#e74c3c;background:rgba(231,76,60,.2)}.member-icon{font-size:2.5em}.member-name{margin-top:5px;font-size:.9em}.community-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;max-width:500px;margin:0 auto 20px}.community-place{padding:15px;background:rgba(255,255,255,.1);border-radius:15px;text-align:center;cursor:pointer;transition:all .3s;border:3px solid transparent}.community-place:hover{background:rgba(255,255,255,.2)}.community-place.selected{border-color:#feca57}.community-place.correct{border-color:#27ae60;background:rgba(39,174,96,.3)}.community-place.wrong{border-color:#e74c3c;background:rgba(231,76,60,.3)}.place-icon{font-size:2em}.place-name{margin-top:5px;font-size:.8em}.feedback{text-align:center;padding:15px;border-radius:10px;margin:15px 0;font-size:1.1em;display:none}.feedback.show{display:block;animation:fadeIn .5s}@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}.feedback.correct{background:rgba(39,174,96,.3)}.feedback.wrong{background:rgba(231,76,60,.3)}.fun-fact{background:rgba(155,89,182,.3);padding:15px;border-radius:10px;margin-top:15px;text-align:center;display:none}.fun-fact.show{display:block}.fun-fact-icon{font-size:1.5em;margin-right:5px}.next-btn{display:none;margin:20px auto;padding:15px 40px;font-size:1.2em;background:linear-gradient(135deg,#4ecdc4,#44a08d);border:none;border-radius:25px;color:#fff;cursor:pointer;transition:all .3s}.next-btn:hover{transform:scale(1.05)}.next-btn.show{display:block}.progress-bar{background:rgba(255,255,255,.2);border-radius:10px;height:10px;margin-bottom:15px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(90deg,#4ecdc4,#44a08d);border-radius:10px;transition:width .5s}.result-screen{display:none;text-align:center;padding:30px}.result-screen.show{display:block}.result-title{font-size:2em;margin-bottom:20px}.result-score{font-size:3em;color:#feca57;margin:20px 0}.result-message{font-size:1.2em;margin-bottom:30px}.play-again-btn{padding:15px 40px;font-size:1.2em;background:linear-gradient(135deg,#4ecdc4,#44a08d);border:none;border-radius:25px;color:#fff;cursor:pointer;transition:all .3s}.play-again-btn:hover{transform:scale(1.05)}.level-display{text-align:center;margin-bottom:15px;font-size:1.2em}.level-display span{color:#feca57;font-weight:700}@media (max-width:500px){.options-grid{grid-template-columns:1fr}.community-grid{grid-template-columns:repeat(2,1fr)}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="stats-bar"> <div class="stat"> <div class="stat-value" id="points">0</div> <div class="stat-label">Pontos</div> </div> <div class="stat"> <div class="stat-value" id="level">1</div> <div class="stat-label">Nível</div> </div> <div class="stat"> <div class="stat-value" id="streak">0</div> <div class="stat-label">Sequência</div> </div> <div class="stat"> <div class="stat-value" id="accuracy">0%</div> <div class="stat-label">Precisão</div> </div> </div> <div class="medals-display"> <div class="medal medal-bronze" id="medal-bronze" title="Iniciante: 100 pontos">🏅</div> <div class="medal medal-silver" id="medal-silver" title="Dedicado: 500 pontos">🥈</div> <div class="medal medal-gold" id="medal-gold" title="Expert: 1000 pontos">🥇</div> <div class="medal medal-diamond" id="medal-diamond" title="Mestre: 2000 pontos">💎</div> </div> <div class="progress-bar"> <div class="progress-fill" id="progress-fill"></div> </div> <div class="game-area"> <div class="theme-selector"> <button class="theme-btn active" data-theme="family">👨‍👩‍👧‍👦 Família</button> <button class="theme-btn" data-theme="community">🏘️ Comunidade</button> <button class="theme-btn" data-theme="roles">👷 Profissões</button> </div> <div class="level-display">Tema: <span id="current-theme">Família</span></div> <div id="question-area"></div> <div class="feedback" id="feedback"></div> <div class="fun-fact" id="fun-fact"></div> <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próxima Pergunta →</button> </div> <div class="result-screen" id="result-screen"> <div class="result-title">🎉 Rodada Completa!</div> <div class="result-score" id="result-score">0</div> <div class="result-message" id="result-message"></div> <button class="play-again-btn" onclick="startNewRound()">Jogar Novamente 🔄</button> </div> <script> // Game State
         let gameState = {
             points: 0,
             level: 1,
@@ -526,19 +90,19 @@
             },
             {
                 type: 'multiple',
-                question: 'Como chamamos o irmêo da nossa mêe?',
+                question: 'Como chamamos o irmão da nossa mêe?',
                 options: ['Primo', 'Tio', 'Avô', 'Pai'],
                 correct: 1,
                 emoji: '👨',
-                fact: 'O tio é o irmêo dos nossos pais. Podemos ter tios maternos e paternos!'
+                fact: 'O tio é o irmão dos nossos pais. Podemos ter tios maternos e paternos!'
             },
             {
                 type: 'multiple',
-                question: 'Quem sêo os filhos dos seus tios?',
-                options: ['Irmêos', 'Avós', 'Primos', 'Pais'],
+                question: 'Quem são os filhos dos seus tios?',
+                options: ['Irmãos', 'Avós', 'Primos', 'Pais'],
                 correct: 2,
                 emoji: '👧👦',
-                fact: 'Os primos sêo filhos dos nossos tios. Sêo como irmêos, mas de outra casa!'
+                fact: 'Os primos são filhos dos nossos tios. São como irmãos, mas de outra casa!'
             },
             {
                 type: 'multiple',
@@ -546,7 +110,7 @@
                 options: ['Só adultos', 'Pessoas que se amam', 'Só crianças', 'Vizinhos'],
                 correct: 1,
                 emoji: '❤️',
-                fact: 'Família sêo pessoas ligadas por amor e cuidado. Existem muitos tipos de família!'
+                fact: 'Família são pessoas ligadas por amor e cuidado. Existem muitos tipos de família!'
             },
             {
                 type: 'multiple',
@@ -562,20 +126,20 @@
                 options: ['Muito dinheiro', 'Amor e respeito', 'Casa grande', 'Muitos brinquedos'],
                 correct: 1,
                 emoji: '😊',
-                fact: 'O amor, respeito e cuidado sêo os ingredientes de uma família feliz!'
+                fact: 'O amor, respeito e cuidado são os ingredientes de uma família feliz!'
             },
             {
                 type: 'multiple',
-                question: 'Como devemos tratar nossos irmêos?',
+                question: 'Como devemos tratar nossos irmãos?',
                 options: ['Com brigas', 'Com respeito', 'Ignorando', 'Com gritos'],
                 correct: 1,
                 emoji: '🤝',
-                fact: 'Tratar os irmêos com respeito fortalece os laços familiares!'
+                fact: 'Tratar os irmãos com respeito fortalece os laços familiares!'
             },
             {
                 type: 'multiple',
                 question: 'Quem é o pai da sua mêe?',
-                options: ['Tio', 'Primo', 'Avô materno', 'Irmêo'],
+                options: ['Tio', 'Primo', 'Avô materno', 'Irmão'],
                 correct: 2,
                 emoji: '👴',
                 fact: 'O avô materno é o pai da sua mêe. Avós têm muita sabedoria para compartilhar!'
@@ -585,7 +149,7 @@
         const communityQuestions = [
             {
                 type: 'place',
-                question: 'Onde compramos pêo e alimentos?',
+                question: 'Onde compramos pão e alimentos?',
                 places: [
                     { emoji: '🏫', name: 'Escola' },
                     { emoji: '🏥', name: 'Hospital' },
@@ -595,7 +159,7 @@
                     { emoji: '🏟️', name: 'Praça' }
                 ],
                 correct: 2,
-                fact: 'Na padaria compramos pêes fresquinhos! O padeiro acorda bem cedinho para fazer nosso pêo!'
+                fact: 'Na padaria compramos pêes fresquinhos! O padeiro acorda bem cedinho para fazer nosso pão!'
             },
             {
                 type: 'place',
@@ -665,7 +229,7 @@
                     { emoji: '🏠', name: 'Casa' }
                 ],
                 correct: 1,
-                fact: 'Os bombeiros sêo heróis que nos protegem de incêndios e acidentes!'
+                fact: 'Os bombeiros são heróis que nos protegem de incêndios e acidentes!'
             },
             {
                 type: 'place',
@@ -720,7 +284,7 @@
                 options: ['Policial', 'Bombeiro', 'Carteiro', 'Professor'],
                 correct: 1,
                 emoji: '👨‍🚒',
-                fact: 'Bombeiros sêo muito corajosos e salvam vidas todos os dias!'
+                fact: 'Bombeiros são muito corajosos e salvam vidas todos os dias!'
             },
             {
                 type: 'multiple',
@@ -732,11 +296,11 @@
             },
             {
                 type: 'multiple',
-                question: 'Quem faz nosso pêo?',
+                question: 'Quem faz nosso pão?',
                 options: ['Padeiro', 'Professor', 'Médico', 'Policial'],
                 correct: 0,
                 emoji: '🥖',
-                fact: 'Padeiros acordam de madrugada para fazer pêo fresquinho!'
+                fact: 'Padeiros acordam de madrugada para fazer pão fresquinho!'
             },
             {
                 type: 'multiple',
@@ -965,7 +529,7 @@
                 playSound('correct');
             } else {
                 gameState.streak = 0;
-                feedback.textContent = '❌ Nêo foi dessa vez. Tente de novo!';
+                feedback.textContent = '❌ Não foi dessa vez. Tente de novo!';
                 feedback.className = 'feedback show wrong';
                 playSound('wrong');
             }
@@ -1012,7 +576,45 @@
         }
 
         // Start game
-        init();
-    </script>
-</body>
-</html>
+        init(); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

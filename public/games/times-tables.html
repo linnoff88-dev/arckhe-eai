@@ -1,388 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Corrida da Tabuada - EAI Games</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 50%, #A78BFA 100%);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      padding: 1rem;
-      overflow: hidden;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
     }
-    .game-container {
-      background: white;
-      border-radius: 2rem;
-      padding: 1.5rem;
-      max-width: 600px;
-      width: 100%;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-    }
-    h1 {
-      text-align: center;
-      color: #7C3AED;
-      font-size: 1.8rem;
-      margin-bottom: 0.5rem;
-    }
-    .subtitle {
-      text-align: center;
-      color: #666;
-      margin-bottom: 1rem;
-    }
-    .race-track {
-      background: linear-gradient(180deg, #7DD3FC 0%, #697B93 100%);
-      border-radius: 1rem;
-      padding: 1rem;
-      margin-bottom: 1rem;
-      position: relative;
-      height: 200px;
-      overflow: hidden;
-    }
-    .track-lines {
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 20px,
-        rgba(255,255,255,0.3) 20px,
-        rgba(255,255,255,0.3) 22px
-      );
-      animation: scrollTrack 0.5s linear infinite;
-    }
-    @keyframes scrollTrack {
-      from { transform: translateY(0); }
-      to { transform: translateY(22px); }
-    }
-    .finish-line {
-      position: absolute;
-      right: 20px;
-      top: 0;
-      bottom: 0;
-      width: 15px;
-      background: repeating-linear-gradient(
-        0deg,
-        white,
-        white 10px,
-        #1E1B4B 10px,
-        #1E1B4B 20px
-      );
-    }
-    .racer {
-      position: absolute;
-      left: 20px;
-      display: flex;
-      align-items: center;
-      transition: left 0.3s ease-out;
-    }
-    .racer.player {
-      top: 40px;
-    }
-    .racer.cpu {
-      top: 120px;
-    }
-    .car {
-      font-size: 3rem;
-      filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
-    }
-    .racer-name {
-      background: rgba(0,0,0,0.7);
-      color: white;
-      padding: 0.25rem 0.5rem;
-      border-radius: 0.5rem;
-      font-size: 0.75rem;
-      margin-left: 0.5rem;
-    }
-    .stats {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin-bottom: 1rem;
-      flex-wrap: wrap;
-    }
-    .stat {
-      text-align: center;
-      background: linear-gradient(135deg, #EDE9FE, #DDD6FE);
-      padding: 0.5rem 1rem;
-      border-radius: 1rem;
-      min-width: 80px;
-    }
-    .stat-value {
-      font-size: 1.3rem;
-      font-weight: bold;
-      color: #7C3AED;
-    }
-    .stat-label {
-      font-size: 0.7rem;
-      color: #6D28D9;
-    }
-    .table-selector {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-    }
-    .table-btn {
-      width: 45px;
-      height: 45px;
-      border: 2px solid #E9D5FF;
-      border-radius: 0.75rem;
-      background: white;
-      font-size: 1.2rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.2s;
-      color: #6D28D9;
-    }
-    .table-btn.active {
-      background: #7C3AED;
-      color: white;
-      border-color: #7C3AED;
-      transform: scale(1.1);
-    }
-    .table-btn.completed {
-      background: #D1FAE5;
-      color: #065F46;
-      border-color: #10B981;
-    }
-    .question-area {
-      background: linear-gradient(135deg, #1E1B4B, #312E81);
-      border-radius: 1rem;
-      padding: 1.5rem;
-      text-align: center;
-      margin-bottom: 1rem;
-    }
-    .question {
-      font-size: 2.5rem;
-      font-weight: bold;
-      color: white;
-      margin-bottom: 1rem;
-    }
-    .answer-input {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      align-items: center;
-    }
-    .answer-input input {
-      width: 100px;
-      height: 60px;
-      font-size: 2rem;
-      text-align: center;
-      border: 3px solid #A78BFA;
-      border-radius: 1rem;
-      background: white;
-      color: #1E1B4B;
-      font-weight: bold;
-    }
-    .answer-input input:focus {
-      outline: none;
-      border-color: #7C3AED;
-      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.3);
-    }
-    .submit-btn {
-      width: 60px;
-      height: 60px;
-      background: linear-gradient(135deg, #10B981, #059669);
-      border: none;
-      border-radius: 1rem;
-      color: white;
-      font-size: 1.5rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .submit-btn:hover {
-      transform: scale(1.1);
-    }
-    .timer-bar {
-      height: 8px;
-      background: rgba(255,255,255,0.3);
-      border-radius: 4px;
-      overflow: hidden;
-      margin-top: 1rem;
-    }
-    .timer-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #10B981, #6C67BD, #EF4444);
-      transition: width 0.1s linear;
-    }
-    .message {
-      text-align: center;
-      padding: 1rem;
-      border-radius: 1rem;
-      font-weight: bold;
-      margin-bottom: 1rem;
-      display: none;
-    }
-    .message.show {
-      display: block;
-      animation: bounceIn 0.3s ease;
-    }
-    @keyframes bounceIn {
-      0% { transform: scale(0.8); opacity: 0; }
-      50% { transform: scale(1.05); }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .message.success { background: #D1FAE5; color: #065F46; }
-    .message.error { background: #FEE2E2; color: #991B1B; }
-    .message.winner { background: #FEF3C7; color: #92400E; }
-    .btn {
-      display: block;
-      margin: 0 auto;
-      padding: 0.75rem 2rem;
-      background: linear-gradient(135deg, #7C3AED, #6D28D9);
-      color: white;
-      border: none;
-      border-radius: 1rem;
-      font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .btn:hover {
-      transform: scale(1.05);
-    }
-    .streak-display {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: linear-gradient(135deg, #6C67BD, #D97706);
-      color: white;
-      padding: 0.75rem 1.5rem;
-      border-radius: 1rem;
-      font-weight: bold;
-      display: none;
-      animation: fireAnim 0.5s ease infinite alternate;
-    }
-    .streak-display.show {
-      display: block;
-    }
-    @keyframes fireAnim {
-      from { transform: scale(1); }
-      to { transform: scale(1.1); }
-    }
-    .speed-mode {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-    }
-    .speed-btn {
-      padding: 0.5rem 1rem;
-      border: 2px solid #E9D5FF;
-      border-radius: 0.75rem;
-      background: white;
-      cursor: pointer;
-      font-weight: bold;
-      transition: all 0.2s;
-    }
-    .speed-btn.active {
-      border-color: #7C3AED;
-      background: #EDE9FE;
-      color: #7C3AED;
-    }
-  
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body>
-  <div class="streak-display" id="streakDisplay">🔥 <span id="streakNum">0</span> em sequência!</div>
-
-  <div class="game-container">
-    <h1>🏎️ Corrida da Tabuada</h1>
-    <p class="subtitle">Responda rápido e vença a corrida!</p>
-
-    <div class="speed-mode">
-      <button class="speed-btn active" data-speed="slow">🐢 Tranquilo</button>
-      <button class="speed-btn" data-speed="medium">🐇 Normal</button>
-      <button class="speed-btn" data-speed="fast">🚀 Turbo</button>
-    </div>
-
-    <div class="table-selector" id="tableSelector"></div>
-
-    <div class="race-track">
-      <div class="track-lines" id="trackLines"></div>
-      <div class="finish-line"></div>
-      <div class="racer player" id="playerRacer">
-        <span class="car">🏎️</span>
-        <span class="racer-name">Você</span>
-      </div>
-      <div class="racer cpu" id="cpuRacer">
-        <span class="car">🚗</span>
-        <span class="racer-name">CPU</span>
-      </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-value" id="score">0</div>
-        <div class="stat-label">Pontos</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="correct">0</div>
-        <div class="stat-label">Acertos</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="record">0</div>
-        <div class="stat-label">Recorde</div>
-      </div>
-    </div>
-
-    <div class="question-area">
-      <div class="question" id="question">5 × 7 = ?</div>
-      <div class="answer-input">
-        <input type="number" id="answerInput" autofocus>
-        <button class="submit-btn" onclick="checkAnswer()">✓</button>
-      </div>
-      <div class="timer-bar">
-        <div class="timer-fill" id="timerFill"></div>
-      </div>
-    </div>
-
-    <div class="message" id="message"></div>
-
-    <button class="btn" onclick="startRace()">🏁 Nova Corrida</button>
-  </div>
-
-  <script src="eai-wallet.js"></script>
-  <script src="eai-counter.js"></script>
-  <script>document.addEventListener('DOMContentLoaded', () => initEaiCounter('times-tables'));</script>
-  <script>
-    let selectedTable = 2;
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Corrida da Tabuada - EAI Games</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{background:linear-gradient(135deg,#7c3aed 0,#8b5cf6 50%,#a78bfa 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif;padding:1rem;overflow:hidden}.game-container{background:#fff;border-radius:2rem;padding:1.5rem;max-width:600px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}h1{text-align:center;color:#7c3aed;font-size:1.8rem;margin-bottom:.5rem}.subtitle{text-align:center;color:#666;margin-bottom:1rem}.race-track{background:linear-gradient(180deg,#7dd3fc 0,#697b93 100%);border-radius:1rem;padding:1rem;margin-bottom:1rem;position:relative;height:200px;overflow:hidden}.track-lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 20px,rgba(255,255,255,.3) 20px,rgba(255,255,255,.3) 22px);animation:scrollTrack .5s linear infinite}@keyframes scrollTrack{from{transform:translateY(0)}to{transform:translateY(22px)}}.finish-line{position:absolute;right:20px;top:0;bottom:0;width:15px;background:repeating-linear-gradient(0deg,#fff,#fff 10px,#1e1b4b 10px,#1e1b4b 20px)}.racer{position:absolute;left:20px;display:flex;align-items:center;transition:left .3s ease-out}.racer.player{top:40px}.racer.cpu{top:120px}.car{font-size:3rem;filter:drop-shadow(2px 2px 4px rgba(0,0,0,.3))}.racer-name{background:rgba(0,0,0,.7);color:#fff;padding:.25rem .5rem;border-radius:.5rem;font-size:.75rem;margin-left:.5rem}.stats{display:flex;justify-content:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}.stat{text-align:center;background:linear-gradient(135deg,#ede9fe,#ddd6fe);padding:.5rem 1rem;border-radius:1rem;min-width:80px}.stat-value{font-size:1.3rem;font-weight:700;color:#7c3aed}.stat-label{font-size:.7rem;color:#6d28d9}.table-selector{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-bottom:1rem}.table-btn{width:45px;height:45px;border:2px solid #e9d5ff;border-radius:.75rem;background:#fff;font-size:1.2rem;font-weight:700;cursor:pointer;transition:all .2s;color:#6d28d9}.table-btn.active{background:#7c3aed;color:#fff;border-color:#7c3aed;transform:scale(1.1)}.table-btn.completed{background:#d1fae5;color:#065f46;border-color:#10b981}.question-area{background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:1rem;padding:1.5rem;text-align:center;margin-bottom:1rem}.question{font-size:2.5rem;font-weight:700;color:#fff;margin-bottom:1rem}.answer-input{display:flex;justify-content:center;gap:.5rem;align-items:center}.answer-input input{width:100px;height:60px;font-size:2rem;text-align:center;border:3px solid #a78bfa;border-radius:1rem;background:#fff;color:#1e1b4b;font-weight:700}.answer-input input:focus{outline:0;border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.3)}.submit-btn{width:60px;height:60px;background:linear-gradient(135deg,#10b981,#059669);border:none;border-radius:1rem;color:#fff;font-size:1.5rem;cursor:pointer;transition:all .2s}.submit-btn:hover{transform:scale(1.1)}.timer-bar{height:8px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden;margin-top:1rem}.timer-fill{height:100%;background:linear-gradient(90deg,#10b981,#6c67bd,#ef4444);transition:width .1s linear}.message{text-align:center;padding:1rem;border-radius:1rem;font-weight:700;margin-bottom:1rem;display:none}.message.show{display:block;animation:bounceIn .3s ease}@keyframes bounceIn{0%{transform:scale(.8);opacity:0}50%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}.message.success{background:#d1fae5;color:#065f46}.message.error{background:#fee2e2;color:#991b1b}.message.winner{background:#fef3c7;color:#92400e}.btn{display:block;margin:0 auto;padding:.75rem 2rem;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;border:none;border-radius:1rem;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s}.btn:hover{transform:scale(1.05)}.streak-display{position:fixed;top:20px;right:20px;background:linear-gradient(135deg,#6c67bd,#d97706);color:#fff;padding:.75rem 1.5rem;border-radius:1rem;font-weight:700;display:none;animation:fireAnim .5s ease infinite alternate}.streak-display.show{display:block}@keyframes fireAnim{from{transform:scale(1)}to{transform:scale(1.1)}}.speed-mode{display:flex;justify-content:center;gap:.5rem;margin-bottom:1rem}.speed-btn{padding:.5rem 1rem;border:2px solid #e9d5ff;border-radius:.75rem;background:#fff;cursor:pointer;font-weight:700;transition:all .2s}.speed-btn.active{border-color:#7c3aed;background:#ede9fe;color:#7c3aed}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="streak-display" id="streakDisplay">🔥 <span id="streakNum">0</span> em sequência!</div> <div class="game-container"> <h1>🏎️ Corrida da Tabuada</h1> <p class="subtitle">Responda rápido e vença a corrida!</p> <div class="speed-mode"> <button class="speed-btn active" data-speed="slow">🐢 Tranquilo</button> <button class="speed-btn" data-speed="medium">🐇 Normal</button> <button class="speed-btn" data-speed="fast">🚀 Turbo</button> </div> <div class="table-selector" id="tableSelector"></div> <div class="race-track"> <div class="track-lines" id="trackLines"></div> <div class="finish-line"></div> <div class="racer player" id="playerRacer"> <span class="car">🏎️</span> <span class="racer-name">Você</span> </div> <div class="racer cpu" id="cpuRacer"> <span class="car">🚗</span> <span class="racer-name">CPU</span> </div> </div> <div class="stats"> <div class="stat"> <div class="stat-value" id="score">0</div> <div class="stat-label">Pontos</div> </div> <div class="stat"> <div class="stat-value" id="correct">0</div> <div class="stat-label">Acertos</div> </div> <div class="stat"> <div class="stat-value" id="record">0</div> <div class="stat-label">Recorde</div> </div> </div> <div class="question-area"> <div class="question" id="question">5 × 7 = ?</div> <div class="answer-input"> <input type="number" id="answerInput" autofocus> <button class="submit-btn" onclick="checkAnswer()">✓</button> </div> <div class="timer-bar"> <div class="timer-fill" id="timerFill"></div> </div> </div> <div class="message" id="message"></div> <button class="btn" onclick="startRace()">🏁 Nova Corrida</button> </div> <script src="eai-wallet.js"></script> <script src="eai-counter.js"></script> <script>document.addEventListener('DOMContentLoaded', () => initEaiCounter('times-tables'));</script> <script> let selectedTable = 2;
     let speed = 'slow';
     let score = 0;
     let correctCount = 0;
@@ -645,8 +292,45 @@
 
     // Initialize
     initTableSelector();
-    document.getElementById('trackLines').style.animationPlayState = 'paused';
-  </script>
-<script src="eai-header.js"></script>
-</body>
-</html>
+    document.getElementById('trackLines').style.animationPlayState = 'paused'; </script> <script src="eai-header.js"></script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

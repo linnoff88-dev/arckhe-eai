@@ -1,501 +1,40 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Experimentos Guiados - EAI</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            min-height: 100vh;
-            color: white;
-            overflow-x: hidden;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .header h1 {
-            font-size: 2rem;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        .header h1 span {
-            color: #ffd700;
-        }
-
-        .stats-bar {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-            background: rgba(255,255,255,0.1);
-            padding: 15px;
-            border-radius: 15px;
-        }
-
-        .stat {
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #ffd700;
-        }
-
-        .stat-label {
-            font-size: 0.8rem;
-            opacity: 0.8;
-        }
-
-        .medals {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin: 15px 0;
-        }
-
-        .medal {
-            font-size: 2rem;
-            opacity: 0.3;
-            transition: all 0.3s ease;
-        }
-
-        .medal.earned {
-            opacity: 1;
-            animation: bounce 0.5s ease;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.3); }
-        }
-
-        .game-area {
-            background: rgba(255,255,255,0.1);
-            border-radius: 20px;
-            padding: 25px;
-            margin-bottom: 20px;
-        }
-
-        .experiment-select {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .experiment-card {
-            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-            border-radius: 15px;
-            padding: 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .experiment-card:hover {
-            transform: scale(1.05);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        .experiment-card.completed {
-            background: linear-gradient(135deg, #00b894, #55efc4);
-        }
-
-        .experiment-card .emoji {
-            font-size: 3rem;
-            margin-bottom: 10px;
-        }
-
-        .experiment-card .title {
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        .experiment-card .difficulty {
-            font-size: 0.8rem;
-            opacity: 0.8;
-        }
-
-        .experiment-view {
-            display: none;
-        }
-
-        .experiment-view.active {
-            display: block;
-        }
-
-        .experiment-header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .experiment-header .emoji {
-            font-size: 4rem;
-        }
-
-        .experiment-header h2 {
-            color: #ffd700;
-            margin: 10px 0;
-        }
-
-        .experiment-header .description {
-            color: #81ecec;
-        }
-
-        .materials-list {
-            background: rgba(0,0,0,0.2);
-            padding: 20px;
-            border-radius: 15px;
-            margin: 20px 0;
-        }
-
-        .materials-list h3 {
-            color: #ffd700;
-            margin-bottom: 15px;
-        }
-
-        .materials-list ul {
-            list-style: none;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .materials-list li {
-            background: rgba(255,255,255,0.1);
-            padding: 10px 15px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .steps-container {
-            margin: 20px 0;
-        }
-
-        .step {
-            background: rgba(255,255,255,0.1);
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 15px;
-            display: none;
-        }
-
-        .step.active {
-            display: block;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .step.completed {
-            display: block;
-            opacity: 0.7;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .step-header {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 15px;
-        }
-
-        .step-number {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, #ffd700, #f39c12);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: #1a1a2e;
-            font-size: 1.2rem;
-        }
-
-        .step-title {
-            font-size: 1.2rem;
-            font-weight: bold;
-        }
-
-        .step-content {
-            margin-left: 55px;
-        }
-
-        .step-content p {
-            line-height: 1.6;
-            margin-bottom: 15px;
-        }
-
-        .step-animation {
-            text-align: center;
-            font-size: 4rem;
-            margin: 20px 0;
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
-        .quiz-section {
-            background: rgba(108, 92, 231, 0.2);
-            padding: 20px;
-            border-radius: 15px;
-            margin-top: 15px;
-        }
-
-        .quiz-section h4 {
-            color: #81ecec;
-            margin-bottom: 15px;
-        }
-
-        .quiz-options {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .quiz-option {
-            padding: 15px;
-            background: rgba(255,255,255,0.1);
-            border: 2px solid transparent;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .quiz-option:hover {
-            background: rgba(255,255,255,0.2);
-        }
-
-        .quiz-option.correct {
-            background: rgba(0, 184, 148, 0.3);
-            border-color: #00b894;
-        }
-
-        .quiz-option.wrong {
-            background: rgba(231, 76, 60, 0.3);
-            border-color: #e74c3c;
-        }
-
-        .navigation {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
-        }
-
-        .nav-btn {
-            padding: 12px 30px;
-            border: none;
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
-
-        .nav-btn.prev {
-            background: rgba(255,255,255,0.2);
-            color: white;
-        }
-
-        .nav-btn.next {
-            background: linear-gradient(135deg, #00b894, #00cec9);
-            color: white;
-        }
-
-        .nav-btn:hover {
-            transform: scale(1.05);
-        }
-
-        .nav-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .back-btn {
-            display: block;
-            margin: 20px auto;
-            padding: 12px 30px;
-            background: rgba(255,255,255,0.2);
-            border: none;
-            border-radius: 25px;
-            color: white;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .back-btn:hover {
-            transform: scale(1.05);
-        }
-
-        .progress-steps {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin: 20px 0;
-        }
-
-        .progress-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.3);
-            transition: all 0.3s ease;
-        }
-
-        .progress-dot.active {
-            background: #ffd700;
-            transform: scale(1.3);
-        }
-
-        .progress-dot.completed {
-            background: #00b894;
-        }
-
-        .completion-screen {
-            text-align: center;
-            padding: 30px;
-            display: none;
-        }
-
-        .completion-screen.show {
-            display: block;
-        }
-
-        .completion-screen .emoji {
-            font-size: 5rem;
-            margin-bottom: 20px;
-        }
-
-        .completion-screen h2 {
-            color: #ffd700;
-            margin-bottom: 15px;
-        }
-
-        .fun-fact {
-            background: rgba(255, 215, 0, 0.2);
-            padding: 20px;
-            border-radius: 15px;
-            margin: 20px 0;
-            border-left: 4px solid #ffd700;
-        }
-
-        .fun-fact h4 {
-            color: #ffd700;
-            margin-bottom: 10px;
-        }
-
-        @media (max-width: 600px) {
-            .header h1 {
-                font-size: 1.5rem;
-            }
-
-            .experiment-card .emoji {
-                font-size: 2rem;
-            }
-
-            .step-content {
-                margin-left: 0;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>🔬 Experimentos <span>Guiados</span></h1>
-            <p>Aprenda ciências fazendo experimentos!</p>
-        </div>
-
-        <div class="stats-bar">
-            <div class="stat">
-                <div class="stat-value" id="score">0</div>
-                <div class="stat-label">Pontos</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="experiments">0</div>
-                <div class="stat-label">Experimentos</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="level">1</div>
-                <div class="stat-label">Nível</div>
-            </div>
-        </div>
-
-        <div class="medals">
-            <span class="medal" id="medal1" title="Curioso">🥉</span>
-            <span class="medal" id="medal2" title="Explorador">🥈</span>
-            <span class="medal" id="medal3" title="Cientista Jr">🥇</span>
-            <span class="medal" id="medal4" title="Pesquisador">🏆</span>
-            <span class="medal" id="medal5" title="Gênio Científico">👑</span>
-        </div>
-
-        <div class="game-area">
-            <div id="experimentList" class="experiment-select"></div>
-
-            <div id="experimentView" class="experiment-view">
-                <div class="experiment-header" id="experimentHeader"></div>
-
-                <div class="materials-list" id="materialsList"></div>
-
-                <div class="progress-steps" id="progressSteps"></div>
-
-                <div class="steps-container" id="stepsContainer"></div>
-
-                <div class="navigation">
-                    <button class="nav-btn prev" id="prevBtn" onclick="prevStep()">← Anterior</button>
-                    <button class="nav-btn next" id="nextBtn" onclick="nextStep()">Próximo →</button>
-                </div>
-
-                <button class="back-btn" onclick="backToList()">← Voltar aos Experimentos</button>
-            </div>
-
-            <div id="completionScreen" class="completion-screen">
-                <div class="emoji">🎉</div>
-                <h2>Experimento Completo!</h2>
-                <p id="completionMessage"></p>
-                <div class="fun-fact" id="funFact"></div>
-                <button class="nav-btn next" onclick="backToList()">Ver Mais Experimentos</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Experimentos
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Experimentos Guiados - EAI</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#1a1a2e 0,#16213e 50%,#0f3460 100%);min-height:100vh;color:#fff;overflow-x:hidden}.container{max-width:800px;margin:0 auto;padding:20px}.header{text-align:center;margin-bottom:20px}.header h1{font-size:2rem;margin-bottom:10px;text-shadow:2px 2px 4px rgba(0,0,0,.3)}.header h1 span{color:gold}.stats-bar{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:20px;background:rgba(255,255,255,.1);padding:15px;border-radius:15px}.stat{text-align:center}.stat-value{font-size:1.5rem;font-weight:700;color:gold}.stat-label{font-size:.8rem;opacity:.8}.medals{display:flex;justify-content:center;gap:15px;margin:15px 0}.medal{font-size:2rem;opacity:.3;transition:all .3s ease}.medal.earned{opacity:1;animation:bounce .5s ease}@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}.game-area{background:rgba(255,255,255,.1);border-radius:20px;padding:25px;margin-bottom:20px}.experiment-select{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px}.experiment-card{background:linear-gradient(135deg,#6c5ce7,#a29bfe);border-radius:15px;padding:20px;text-align:center;cursor:pointer;transition:all .3s ease}.experiment-card:hover{transform:scale(1.05);box-shadow:0 10px 30px rgba(0,0,0,.3)}.experiment-card.completed{background:linear-gradient(135deg,#00b894,#55efc4)}.experiment-card .emoji{font-size:3rem;margin-bottom:10px}.experiment-card .title{font-weight:700;margin-bottom:5px}.experiment-card .difficulty{font-size:.8rem;opacity:.8}.experiment-view{display:none}.experiment-view.active{display:block}.experiment-header{text-align:center;margin-bottom:20px}.experiment-header .emoji{font-size:4rem}.experiment-header h2{color:gold;margin:10px 0}.experiment-header .description{color:#81ecec}.materials-list{background:rgba(0,0,0,.2);padding:20px;border-radius:15px;margin:20px 0}.materials-list h3{color:gold;margin-bottom:15px}.materials-list ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px}.materials-list li{background:rgba(255,255,255,.1);padding:10px 15px;border-radius:20px;display:flex;align-items:center;gap:8px}.steps-container{margin:20px 0}.step{background:rgba(255,255,255,.1);padding:20px;border-radius:15px;margin-bottom:15px;display:none}.step.active{display:block;animation:fadeIn .5s ease}.step.completed{display:block;opacity:.7}@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}.step-header{display:flex;align-items:center;gap:15px;margin-bottom:15px}.step-number{width:40px;height:40px;background:linear-gradient(135deg,gold,#f39c12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#1a1a2e;font-size:1.2rem}.step-title{font-size:1.2rem;font-weight:700}.step-content{margin-left:55px}.step-content p{line-height:1.6;margin-bottom:15px}.step-animation{text-align:center;font-size:4rem;margin:20px 0;animation:pulse 2s ease-in-out infinite}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}.quiz-section{background:rgba(108,92,231,.2);padding:20px;border-radius:15px;margin-top:15px}.quiz-section h4{color:#81ecec;margin-bottom:15px}.quiz-options{display:flex;flex-direction:column;gap:10px}.quiz-option{padding:15px;background:rgba(255,255,255,.1);border:2px solid transparent;border-radius:10px;cursor:pointer;transition:all .3s ease}.quiz-option:hover{background:rgba(255,255,255,.2)}.quiz-option.correct{background:rgba(0,184,148,.3);border-color:#00b894}.quiz-option.wrong{background:rgba(231,76,60,.3);border-color:#e74c3c}.navigation{display:flex;justify-content:space-between;margin-top:20px}.nav-btn{padding:12px 30px;border:none;border-radius:25px;cursor:pointer;font-size:1rem;font-weight:700;transition:all .3s ease}.nav-btn.prev{background:rgba(255,255,255,.2);color:#fff}.nav-btn.next{background:linear-gradient(135deg,#00b894,#00cec9);color:#fff}.nav-btn:hover{transform:scale(1.05)}.nav-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.back-btn{display:block;margin:20px auto;padding:12px 30px;background:rgba(255,255,255,.2);border:none;border-radius:25px;color:#fff;font-size:1rem;cursor:pointer;transition:all .3s ease}.back-btn:hover{transform:scale(1.05)}.progress-steps{display:flex;justify-content:center;gap:10px;margin:20px 0}.progress-dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .3s ease}.progress-dot.active{background:gold;transform:scale(1.3)}.progress-dot.completed{background:#00b894}.completion-screen{text-align:center;padding:30px;display:none}.completion-screen.show{display:block}.completion-screen .emoji{font-size:5rem;margin-bottom:20px}.completion-screen h2{color:gold;margin-bottom:15px}.fun-fact{background:rgba(255,215,0,.2);padding:20px;border-radius:15px;margin:20px 0;border-left:4px solid gold}.fun-fact h4{color:gold;margin-bottom:10px}@media (max-width:600px){.header h1{font-size:1.5rem}.experiment-card .emoji{font-size:2rem}.step-content{margin-left:0}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="container"> <div class="header"> <h1>🔬 Experimentos <span>Guiados</span></h1> <p>Aprenda ciências fazendo experimentos!</p> </div> <div class="stats-bar"> <div class="stat"> <div class="stat-value" id="score">0</div> <div class="stat-label">Pontos</div> </div> <div class="stat"> <div class="stat-value" id="experiments">0</div> <div class="stat-label">Experimentos</div> </div> <div class="stat"> <div class="stat-value" id="level">1</div> <div class="stat-label">Nível</div> </div> </div> <div class="medals"> <span class="medal" id="medal1" title="Curioso">🥉</span> <span class="medal" id="medal2" title="Explorador">🥈</span> <span class="medal" id="medal3" title="Cientista Jr">🥇</span> <span class="medal" id="medal4" title="Pesquisador">🏆</span> <span class="medal" id="medal5" title="Gênio Científico">👑</span> </div> <div class="game-area"> <div id="experimentList" class="experiment-select"></div> <div id="experimentView" class="experiment-view"> <div class="experiment-header" id="experimentHeader"></div> <div class="materials-list" id="materialsList"></div> <div class="progress-steps" id="progressSteps"></div> <div class="steps-container" id="stepsContainer"></div> <div class="navigation"> <button class="nav-btn prev" id="prevBtn" onclick="prevStep()">← Anterior</button> <button class="nav-btn next" id="nextBtn" onclick="nextStep()">Próximo →</button> </div> <button class="back-btn" onclick="backToList()">← Voltar aos Experimentos</button> </div> <div id="completionScreen" class="completion-screen"> <div class="emoji">🎉</div> <h2>Experimento Completo!</h2> <p id="completionMessage"></p> <div class="fun-fact" id="funFact"></div> <button class="nav-btn next" onclick="backToList()">Ver Mais Experimentos</button> </div> </div> </div> <script> // Experimentos
         const experiments = [
             {
                 id: 'volcano',
                 emoji: '🌋',
-                title: 'Vulcêo de Bicarbonato',
+                title: 'Vulcão de Bicarbonato',
                 difficulty: 'Fácil',
                 materials: [
                     { emoji: '🥣', name: 'Bicarbonato de sódio' },
@@ -506,15 +45,15 @@
                 ],
                 steps: [
                     {
-                        title: 'Preparar o vulcêo',
-                        content: 'Coloque o copo ou garrafa no centro da bandeja. Isso será nosso vulcêo!',
+                        title: 'Preparar o vulcão',
+                        content: 'Coloque o copo ou garrafa no centro da bandeja. Isso será nosso vulcão!',
                         animation: '🏔️',
                         quiz: {
                             question: 'Por que colocamos uma bandeja embaixo?',
                             options: [
                                 { text: 'Para ficar mais bonito', correct: false },
-                                { text: 'Para nêo fazer sujeira', correct: true },
-                                { text: 'Para esquentar o vulcêo', correct: false }
+                                { text: 'Para não fazer sujeira', correct: true },
+                                { text: 'Para esquentar o vulcão', correct: false }
                             ]
                         }
                     },
@@ -538,8 +77,8 @@
                         quiz: null
                     },
                     {
-                        title: 'A erupçêo!',
-                        content: 'Despeje o vinagre no copo e observe a "erupçêo"! A espuma que sobe é gás carbônico (CO2) sendo liberado.',
+                        title: 'A erupção!',
+                        content: 'Despeje o vinagre no copo e observe a "erupção"! A espuma que sobe é gás carbônico (CO2) sendo liberado.',
                         animation: '🌋💥',
                         quiz: {
                             question: 'O que acontece quando misturamos bicarbonato com vinagre?',
@@ -596,10 +135,10 @@
                         content: 'Use a seringa para colocar as cores no copo, começando pela mais doce (mais açúcar) no fundo.',
                         animation: '🌈',
                         quiz: {
-                            question: 'Por que as cores nêo se misturam?',
+                            question: 'Por que as cores não se misturam?',
                             options: [
                                 { text: 'Porque as cores se repelem', correct: false },
-                                { text: 'Porque as densidades sêo diferentes', correct: true },
+                                { text: 'Porque as densidades são diferentes', correct: true },
                                 { text: 'Porque a água está fria', correct: false }
                             ]
                         }
@@ -615,21 +154,21 @@
                 materials: [
                     { emoji: '🌱', name: 'Feijões ou sementes' },
                     { emoji: '🥤', name: '2 copos transparentes' },
-                    { emoji: '🧽', name: 'Algodêo' },
+                    { emoji: '🧽', name: 'Algodão' },
                     { emoji: '💧', name: 'Água' },
                     { emoji: '📦', name: 'Caixa de sapato' }
                 ],
                 steps: [
                     {
                         title: 'Preparar os copos',
-                        content: 'Coloque algodêo molhado em cada copo. Posicione 2-3 feijões em cada copo.',
+                        content: 'Coloque algodão molhado em cada copo. Posicione 2-3 feijões em cada copo.',
                         animation: '🫘',
                         quiz: {
-                            question: 'Por que usamos algodêo molhado?',
+                            question: 'Por que usamos algodão molhado?',
                             options: [
                                 { text: 'Porque fica bonito', correct: false },
                                 { text: 'Para manter a semente úmida', correct: true },
-                                { text: 'Porque as sementes gostam de algodêo', correct: false }
+                                { text: 'Porque as sementes gostam de algodão', correct: false }
                             ]
                         }
                     },
@@ -641,7 +180,7 @@
                     },
                     {
                         title: 'Manter úmido',
-                        content: 'Todos os dias, coloque um pouco de água para manter o algodêo úmido nos dois copos.',
+                        content: 'Todos os dias, coloque um pouco de água para manter o algodão úmido nos dois copos.',
                         animation: '💧',
                         quiz: null
                     },
@@ -652,8 +191,8 @@
                         quiz: {
                             question: 'Por que a planta no escuro fica amarela?',
                             options: [
-                                { text: 'Porque nêo gosta do escuro', correct: false },
-                                { text: 'Porque nêo pode fazer fotossíntese sem luz', correct: true },
+                                { text: 'Porque não gosta do escuro', correct: false },
+                                { text: 'Porque não pode fazer fotossíntese sem luz', correct: true },
                                 { text: 'Porque está com frio', correct: false }
                             ]
                         }
@@ -688,8 +227,8 @@
                             question: 'O ímê atrai todos os metais?',
                             options: [
                                 { text: 'Sim, todos os metais', correct: false },
-                                { text: 'Nêo, só alguns como ferro', correct: true },
-                                { text: 'Nêo atrai nenhum metal', correct: false }
+                                { text: 'Não, só alguns como ferro', correct: true },
+                                { text: 'Não atrai nenhum metal', correct: false }
                             ]
                         }
                     },
@@ -701,14 +240,14 @@
                     },
                     {
                         title: 'Descobrir os materiais magnéticos',
-                        content: 'Os objetos de ferro, níquel e cobalto sêo atraídos pelo ímê. Papel, plástico e madeira nêo sêo!',
+                        content: 'Os objetos de ferro, níquel e cobalto são atraídos pelo ímê. Papel, plástico e madeira não são!',
                         animation: '🎯',
                         quiz: {
                             question: 'Uma moeda de 1 real é atraída pelo ímê?',
                             options: [
-                                { text: 'Sim, todas as moedas sêo', correct: false },
+                                { text: 'Sim, todas as moedas são', correct: false },
                                 { text: 'Depende do material da moeda', correct: true },
-                                { text: 'Nêo, moedas nunca sêo atraídas', correct: false }
+                                { text: 'Não, moedas nunca são atraídas', correct: false }
                             ]
                         }
                     }
@@ -968,7 +507,7 @@
             }
         }
 
-        // Atualizar navegaçêo
+        // Atualizar navegação
         function updateNavigation() {
             const prevBtn = document.getElementById('prevBtn');
             const nextBtn = document.getElementById('nextBtn');
@@ -1013,7 +552,45 @@
         }
 
         // Inicializar
-        loadProgress();
-    </script>
-</body>
-</html>
+        loadProgress(); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

@@ -1,10 +1,4 @@
-// EAI Games Header Component
-// Adds ARCKHÉ AI link, EAI link, and Share button to all games
-
-(function() {
-    // Create header styles
-    const styles = document.createElement('style');
-    styles.textContent = `
+(function(){const s=document.createElement("style");s.textContent=`
         .eai-top-bar {
             position: fixed;
             top: 0;
@@ -49,11 +43,11 @@
             transform: scale(1.05);
         }
 
-        .eai-link-ARCKHÉ {
+        .eai-link-ARCKH\xC9 {
             background: linear-gradient(135deg, #06B6D4, #0891B2);
         }
 
-        .eai-link-ARCKHÉ:hover {
+        .eai-link-ARCKH\xC9:hover {
             background: linear-gradient(135deg, #22D3EE, #06B6D4);
         }
 
@@ -202,139 +196,52 @@
                 padding-top: 45px !important;
             }
         }
-    `;
-    document.head.appendChild(styles);
-
-    // Create header HTML
-    const header = document.createElement('div');
-    header.className = 'eai-top-bar';
-    header.innerHTML = `
+    `,document.head.appendChild(s);const o=document.createElement("div");o.className="eai-top-bar",o.innerHTML=`
         <div class="eai-top-links">
-            <a href="https://ARCKHÉ AI" target="_blank" class="eai-link eai-link-ARCKHÉ">
-                <span style="font-size: 1.1rem;">🌊</span>
-                <span class="text">ARCKHÉ AI</span>
+            <a href="https://ARCKH\xC9 AI" target="_blank" class="eai-link eai-link-ARCKH\xC9">
+                <span style="font-size: 1.1rem;">\u{1F30A}</span>
+                <span class="text">ARCKH\xC9 AI</span>
             </a>
-            <a href="https://eai.ARCKHÉ AI/" class="eai-link eai-link-home">
-                <span style="font-size: 1.1rem;">🎮</span>
+            <a href="https://eai.ARCKH\xC9 AI/" class="eai-link eai-link-home">
+                <span style="font-size: 1.1rem;">\u{1F3AE}</span>
                 <span class="text">EAI Games</span>
             </a>
         </div>
         <div class="eai-right-section">
             <div class="eai-play-count" id="eai-header-count">
-                <span style="font-size: 1rem;">🎮</span>
+                <span style="font-size: 1rem;">\u{1F3AE}</span>
                 <span class="count" id="eai-header-count-value">--</span>
             </div>
             <div style="position: relative;">
                 <button class="eai-share-btn" onclick="toggleShareMenu()">
-                    <span style="font-size: 1.1rem;">📤</span>
+                    <span style="font-size: 1.1rem;">\u{1F4E4}</span>
                     <span class="text">Compartilhar</span>
                 </button>
                 <div class="eai-share-menu" id="eai-share-menu">
                 <div class="eai-share-option" onclick="shareWhatsApp()">
-                    <span class="icon">💬</span>
+                    <span class="icon">\u{1F4AC}</span>
                     <span>WhatsApp</span>
                 </div>
                 <div class="eai-share-option" onclick="shareFacebook()">
-                    <span class="icon">📘</span>
+                    <span class="icon">\u{1F4D8}</span>
                     <span>Facebook</span>
                 </div>
                 <div class="eai-share-option" onclick="shareTwitter()">
-                    <span class="icon">🐦</span>
+                    <span class="icon">\u{1F426}</span>
                     <span>Twitter / X</span>
                 </div>
                 <div class="eai-share-option" onclick="shareTelegram()">
-                    <span class="icon">✈️</span>
+                    <span class="icon">\u2708\uFE0F</span>
                     <span>Telegram</span>
                 </div>
                 <div class="eai-share-option" onclick="copyLink()">
-                    <span class="icon">🔗</span>
+                    <span class="icon">\u{1F517}</span>
                     <span>Copiar Link</span>
                 </div>
                 </div>
             </div>
         </div>
-        <div class="eai-share-copied" id="eai-copied-msg">✓ Link copiado!</div>
-    `;
+        <div class="eai-share-copied" id="eai-copied-msg">\u2713 Link copiado!</div>
+    `,document.body.insertBefore(o,document.body.firstChild);function n(){const e=document.title||"EAI Games",a=window.location.href,i=`\u{1F3AE} Jogue ${e} no EAI Games! Divers\xEAo e aprendizado para toda a fam\xEDlia.`;return{title:e,url:a,text:i}}window.toggleShareMenu=function(){const e=document.getElementById("eai-share-menu");e.classList.toggle("show"),setTimeout(()=>{document.addEventListener("click",function a(i){!i.target.closest(".eai-share-btn")&&!i.target.closest(".eai-share-menu")&&(e.classList.remove("show"),document.removeEventListener("click",a))})},10)},window.shareWhatsApp=function(){const{text:e,url:a}=n();window.open(`https://wa.me/?text=${encodeURIComponent(e+`
 
-    // Insert header at the beginning of body
-    document.body.insertBefore(header, document.body.firstChild);
-
-    // Get page title and URL for sharing
-    function getShareData() {
-        const title = document.title || 'EAI Games';
-        const url = window.location.href;
-        const text = `🎮 Jogue ${title} no EAI Games! Diversêo e aprendizado para toda a família.`;
-        return { title, url, text };
-    }
-
-    // Toggle share menu
-    window.toggleShareMenu = function() {
-        const menu = document.getElementById('eai-share-menu');
-        menu.classList.toggle('show');
-
-        // Close menu when clicking outside
-        setTimeout(() => {
-            document.addEventListener('click', function closeMenu(e) {
-                if (!e.target.closest('.eai-share-btn') && !e.target.closest('.eai-share-menu')) {
-                    menu.classList.remove('show');
-                    document.removeEventListener('click', closeMenu);
-                }
-            });
-        }, 10);
-    };
-
-    // Share functions
-    window.shareWhatsApp = function() {
-        const { text, url } = getShareData();
-        window.open(`https://wa.me/?text=${encodeURIComponent(text + '\n\n' + url)}`, '_blank');
-        closeShareMenu();
-    };
-
-    window.shareFacebook = function() {
-        const { url } = getShareData();
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
-        closeShareMenu();
-    };
-
-    window.shareTwitter = function() {
-        const { text, url } = getShareData();
-        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
-        closeShareMenu();
-    };
-
-    window.shareTelegram = function() {
-        const { text, url } = getShareData();
-        window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, '_blank');
-        closeShareMenu();
-    };
-
-    window.copyLink = function() {
-        const { url } = getShareData();
-        navigator.clipboard.writeText(url).then(() => {
-            const msg = document.getElementById('eai-copied-msg');
-            msg.style.display = 'block';
-            setTimeout(() => {
-                msg.style.display = 'none';
-            }, 2000);
-        });
-        closeShareMenu();
-    };
-
-    function closeShareMenu() {
-        document.getElementById('eai-share-menu').classList.remove('show');
-    }
-
-    // Native share API for mobile
-    if (navigator.share) {
-        const shareBtn = document.querySelector('.eai-share-btn');
-        shareBtn.onclick = async function() {
-            const { title, text, url } = getShareData();
-            try {
-                await navigator.share({ title, text, url });
-            } catch (err) {
-                // If native share fails, show menu
-                toggleShareMenu();
-            }
-        };
-    }
-})();
+`+a)}`,"_blank"),t()},window.shareFacebook=function(){const{url:e}=n();window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(e)}`,"_blank"),t()},window.shareTwitter=function(){const{text:e,url:a}=n();window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(e)}&url=${encodeURIComponent(a)}`,"_blank"),t()},window.shareTelegram=function(){const{text:e,url:a}=n();window.open(`https://t.me/share/url?url=${encodeURIComponent(a)}&text=${encodeURIComponent(e)}`,"_blank"),t()},window.copyLink=function(){const{url:e}=n();navigator.clipboard.writeText(e).then(()=>{const a=document.getElementById("eai-copied-msg");a.style.display="block",setTimeout(()=>{a.style.display="none"},2e3)}),t()};function t(){document.getElementById("eai-share-menu").classList.remove("show")}if(navigator.share){const e=document.querySelector(".eai-share-btn");e.onclick=async function(){const{title:a,text:i,url:r}=n();try{await navigator.share({title:a,text:i,url:r})}catch(p){toggleShareMenu()}}}})();

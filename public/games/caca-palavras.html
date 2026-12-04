@@ -1,1027 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Caça-Palavras Mágico - Jogo Educativo</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Comic Sans MS', 'Chalkboard', cursive;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        /* Floating bubbles background */
-        .bubbles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 0;
-        }
-
-        .bubble {
-            position: absolute;
-            bottom: -100px;
-            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.2));
-            border-radius: 50%;
-            animation: float-up linear infinite;
-        }
-
-        @keyframes float-up {
-            0% {
-                transform: translateY(0) rotate(0deg);
-                opacity: 0.8;
-            }
-            100% {
-                transform: translateY(-110vh) rotate(720deg);
-                opacity: 0;
-            }
-        }
-
-        .container {
-            position: relative;
-            z-index: 1;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        /* Header */
-        .game-header {
-            text-align: center;
-            padding: 20px;
-            background: rgba(255,255,255,0.95);
-            border-radius: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-        }
-
-        .game-title {
-            font-size: 2.5em;
-            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #54a0ff);
-            background-size: 300% 300%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: rainbow 3s ease infinite;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-        }
-
-        @keyframes rainbow {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-
-        .game-subtitle {
-            color: #666;
-            font-size: 1.2em;
-            margin-top: 5px;
-        }
-
-        /* Stats Bar */
-        .stats-bar {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            flex-wrap: wrap;
-            margin-top: 15px;
-        }
-
-        .stat-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 25px;
-            font-weight: bold;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .stat-item span {
-            font-size: 1.3em;
-        }
-
-        /* Main Menu */
-        .main-menu {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 25px;
-            padding: 20px;
-        }
-
-        .category-card {
-            background: white;
-            border-radius: 25px;
-            padding: 30px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .category-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 8px;
-            border-radius: 25px 25px 0 0;
-        }
-
-        .category-card.animals::before { background: linear-gradient(90deg, #ff9a9e, #fecfef); }
-        .category-card.space::before { background: linear-gradient(90deg, #667eea, #764ba2); }
-        .category-card.food::before { background: linear-gradient(90deg, #f093fb, #f5576c); }
-        .category-card.science::before { background: linear-gradient(90deg, #4facfe, #00f2fe); }
-        .category-card.nature::before { background: linear-gradient(90deg, #43e97b, #38f9d7); }
-
-        .category-card:hover {
-            transform: translateY(-10px) scale(1.03);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-        }
-
-        .category-icon {
-            font-size: 4em;
-            margin-bottom: 15px;
-            display: block;
-            animation: bounce 2s ease infinite;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        .category-name {
-            font-size: 1.8em;
-            color: #333;
-            margin-bottom: 10px;
-        }
-
-        .category-progress {
-            background: #eee;
-            border-radius: 10px;
-            height: 12px;
-            overflow: hidden;
-            margin-top: 15px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            border-radius: 10px;
-            transition: width 0.5s ease;
-        }
-
-        .category-card.animals .progress-fill { background: linear-gradient(90deg, #ff9a9e, #fecfef); }
-        .category-card.space .progress-fill { background: linear-gradient(90deg, #667eea, #764ba2); }
-        .category-card.food .progress-fill { background: linear-gradient(90deg, #f093fb, #f5576c); }
-        .category-card.science .progress-fill { background: linear-gradient(90deg, #4facfe, #00f2fe); }
-        .category-card.nature .progress-fill { background: linear-gradient(90deg, #43e97b, #38f9d7); }
-
-        .level-stars {
-            display: flex;
-            justify-content: center;
-            gap: 5px;
-            margin-top: 10px;
-        }
-
-        .star {
-            font-size: 1.5em;
-            color: #ddd;
-            transition: all 0.3s ease;
-        }
-
-        .star.earned {
-            color: #ffd700;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-        }
-
-        /* Level Selection */
-        .level-select {
-            display: none;
-            background: white;
-            border-radius: 25px;
-            padding: 30px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-        }
-
-        .level-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 25px;
-        }
-
-        .back-btn {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 25px;
-            font-size: 1.1em;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-family: inherit;
-        }
-
-        .back-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
-        }
-
-        .level-title {
-            font-size: 2em;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .levels-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 15px;
-        }
-
-        .level-btn {
-            aspect-ratio: 1;
-            background: white;
-            border: 3px solid #667eea;
-            border-radius: 20px;
-            font-size: 2em;
-            font-weight: bold;
-            color: #667eea;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-family: inherit;
-        }
-
-        .level-btn:hover:not(.locked) {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            transform: scale(1.1);
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
-        }
-
-        .level-btn.completed {
-            background: linear-gradient(135deg, #43e97b, #38f9d7);
-            border-color: #43e97b;
-            color: white;
-        }
-
-        .level-btn.locked {
-            background: #eee;
-            border-color: #ccc;
-            color: #999;
-            cursor: not-allowed;
-        }
-
-        .level-btn .level-stars-mini {
-            font-size: 0.4em;
-            margin-top: 5px;
-        }
-
-        /* Game Area */
-        .game-area {
-            display: none;
-            background: white;
-            border-radius: 25px;
-            padding: 25px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-        }
-
-        .game-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 20px;
-            padding-bottom: 20px;
-            border-bottom: 3px dashed #eee;
-        }
-
-        .game-level-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .timer {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: #667eea;
-            background: rgba(102, 126, 234, 0.1);
-            padding: 10px 20px;
-            border-radius: 15px;
-        }
-
-        .timer.warning {
-            color: #f39c12;
-            background: rgba(243, 156, 18, 0.1);
-            animation: pulse 0.5s ease infinite;
-        }
-
-        .timer.danger {
-            color: #e74c3c;
-            background: rgba(231, 76, 60, 0.1);
-            animation: pulse 0.3s ease infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
-        .found-counter {
-            font-size: 1.3em;
-            color: #333;
-        }
-
-        /* Word Grid */
-        .game-content {
-            display: flex;
-            gap: 30px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .grid-container {
-            flex: 1;
-            min-width: 300px;
-            max-width: 600px;
-        }
-
-        .word-grid {
-            display: grid;
-            gap: 3px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            padding: 10px;
-            border-radius: 15px;
-            user-select: none;
-        }
-
-        .grid-cell {
-            aspect-ratio: 1;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2em;
-            font-weight: bold;
-            color: #333;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-transform: uppercase;
-        }
-
-        .grid-cell:hover {
-            background: #f0f0ff;
-            transform: scale(1.1);
-            z-index: 1;
-        }
-
-        .grid-cell.selected {
-            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
-            color: #333;
-            transform: scale(1.1);
-            z-index: 1;
-        }
-
-        .grid-cell.found {
-            background: linear-gradient(135deg, #55efc4, #00b894);
-            color: white;
-            animation: found-pop 0.5s ease;
-        }
-
-        @keyframes found-pop {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.3); }
-            100% { transform: scale(1); }
-        }
-
-        /* Word List */
-        .word-list-container {
-            flex: 0 0 280px;
-        }
-
-        .word-list-title {
-            font-size: 1.5em;
-            color: #667eea;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-
-        .word-list {
-            display: grid;
-            gap: 10px;
-        }
-
-        .word-item {
-            background: #f8f9fa;
-            border-radius: 15px;
-            padding: 12px 15px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-        }
-
-        .word-item:hover {
-            border-color: #667eea;
-            transform: translateX(5px);
-        }
-
-        .word-item.found {
-            background: linear-gradient(135deg, #55efc4, #00b894);
-            color: white;
-        }
-
-        .word-item.found .word-text {
-            text-decoration: line-through;
-        }
-
-        .word-hint {
-            font-size: 1.8em;
-            width: 45px;
-            text-align: center;
-        }
-
-        .word-text {
-            font-size: 1.1em;
-            font-weight: bold;
-            flex: 1;
-        }
-
-        .word-check {
-            font-size: 1.3em;
-        }
-
-        /* Hint Button */
-        .hint-btn {
-            display: block;
-            width: 100%;
-            margin-top: 15px;
-            padding: 15px;
-            background: linear-gradient(135deg, #f093fb, #f5576c);
-            color: white;
-            border: none;
-            border-radius: 15px;
-            font-size: 1.2em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-family: inherit;
-        }
-
-        .hint-btn:hover:not(:disabled) {
-            transform: scale(1.03);
-            box-shadow: 0 5px 20px rgba(240, 147, 251, 0.5);
-        }
-
-        .hint-btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
-        /* Modals */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.7);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal {
-            background: white;
-            border-radius: 30px;
-            padding: 40px;
-            max-width: 500px;
-            width: 100%;
-            text-align: center;
-            animation: modal-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        @keyframes modal-pop {
-            0% { transform: scale(0); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .modal-icon {
-            font-size: 5em;
-            margin-bottom: 20px;
-            animation: bounce 1s ease infinite;
-        }
-
-        .modal-title {
-            font-size: 2em;
-            color: #333;
-            margin-bottom: 15px;
-        }
-
-        .modal-text {
-            font-size: 1.2em;
-            color: #666;
-            margin-bottom: 25px;
-            line-height: 1.6;
-        }
-
-        .modal-stars {
-            font-size: 3em;
-            margin-bottom: 20px;
-        }
-
-        .modal-stats {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin-bottom: 25px;
-        }
-
-        .modal-stat {
-            text-align: center;
-        }
-
-        .modal-stat-value {
-            font-size: 2em;
-            font-weight: bold;
-            color: #667eea;
-        }
-
-        .modal-stat-label {
-            font-size: 0.9em;
-            color: #999;
-        }
-
-        .modal-buttons {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .modal-btn {
-            padding: 15px 30px;
-            border: none;
-            border-radius: 25px;
-            font-size: 1.1em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-family: inherit;
-        }
-
-        .modal-btn.primary {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-
-        .modal-btn.secondary {
-            background: #f0f0f0;
-            color: #333;
-        }
-
-        .modal-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-        }
-
-        /* Surprise Modal */
-        .surprise-modal .modal {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-
-        .surprise-modal .modal-title,
-        .surprise-modal .modal-text {
-            color: white;
-        }
-
-        .surprise-question {
-            background: rgba(255,255,255,0.2);
-            padding: 20px;
-            border-radius: 15px;
-            margin: 20px 0;
-        }
-
-        .surprise-question h3 {
-            font-size: 1.3em;
-            margin-bottom: 15px;
-        }
-
-        .surprise-options {
-            display: grid;
-            gap: 10px;
-        }
-
-        .surprise-option {
-            padding: 15px;
-            background: rgba(255,255,255,0.9);
-            color: #333;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.1em;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-family: inherit;
-        }
-
-        .surprise-option:hover {
-            transform: scale(1.03);
-            background: white;
-        }
-
-        .surprise-option.correct {
-            background: #55efc4;
-            color: white;
-            animation: correct-flash 0.5s ease;
-        }
-
-        .surprise-option.wrong {
-            background: #ff7675;
-            color: white;
-            animation: shake 0.5s ease;
-        }
-
-        @keyframes correct-flash {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
-        }
-
-        /* Fun Fact */
-        .fun-fact {
-            background: rgba(255,255,255,0.2);
-            padding: 20px;
-            border-radius: 15px;
-            margin-top: 20px;
-        }
-
-        .fun-fact-title {
-            font-size: 1.2em;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        /* Confetti */
-        .confetti-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 2000;
-        }
-
-        .confetti {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            animation: confetti-fall linear forwards;
-        }
-
-        @keyframes confetti-fall {
-            0% {
-                transform: translateY(-10vh) rotate(0deg);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(110vh) rotate(720deg);
-                opacity: 0;
-            }
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .game-title {
-                font-size: 1.8em;
-            }
-
-            .stats-bar {
-                gap: 10px;
-            }
-
-            .stat-item {
-                padding: 8px 15px;
-                font-size: 0.9em;
-            }
-
-            .category-card {
-                padding: 20px;
-            }
-
-            .category-icon {
-                font-size: 3em;
-            }
-
-            .levels-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-
-            .level-btn {
-                font-size: 1.5em;
-            }
-
-            .game-content {
-                flex-direction: column;
-            }
-
-            .word-list-container {
-                flex: 1;
-                width: 100%;
-            }
-
-            .grid-cell {
-                font-size: 0.9em;
-            }
-
-            .modal {
-                padding: 25px;
-            }
-
-            .modal-icon {
-                font-size: 3em;
-            }
-        }
-
-        /* Animations for word hints */
-        .hint-flash {
-            animation: hint-glow 1s ease infinite;
-        }
-
-        @keyframes hint-glow {
-            0%, 100% { box-shadow: 0 0 5px rgba(102, 126, 234, 0.5); }
-            50% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.8); }
-        }
-
-        /* Achievement badge */
-        .achievement-popup {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: linear-gradient(135deg, #f093fb, #f5576c);
-            color: white;
-            padding: 20px 30px;
-            border-radius: 20px;
-            font-weight: bold;
-            z-index: 3000;
-            animation: slide-in 0.5s ease, slide-out 0.5s ease 2.5s forwards;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        @keyframes slide-in {
-            0% { transform: translateX(100%); opacity: 0; }
-            100% { transform: translateX(0); opacity: 1; }
-        }
-
-        @keyframes slide-out {
-            0% { transform: translateX(0); opacity: 1; }
-            100% { transform: translateX(100%); opacity: 0; }
-        }
-    </style>
-</head>
-<body>
-    <!-- Floating Bubbles -->
-    <div class="bubbles" id="bubbles"></div>
-
-    <!-- Confetti Container -->
-    <div class="confetti-container" id="confetti"></div>
-
-    <div class="container">
-        <!-- Header -->
-        <header class="game-header">
-            <h1 class="game-title">🔍 Caça-Palavras Mágico 🌟</h1>
-            <p class="game-subtitle">Encontre as palavras escondidas e aprenda brincando!</p>
-            <div class="stats-bar">
-                <div class="stat-item">
-                    <span>⭐</span>
-                    <span id="total-stars">0</span> Estrelas
-                </div>
-                <div class="stat-item">
-                    <span>🏆</span>
-                    <span id="total-completed">0</span>/25 Níveis
-                </div>
-                <div class="stat-item">
-                    <span>💎</span>
-                    <span id="total-points">0</span> Pontos
-                </div>
-            </div>
-        </header>
-
-        <!-- Main Menu -->
-        <div class="main-menu" id="main-menu">
-            <div class="category-card animals" onclick="selectCategory('animals')">
-                <span class="category-icon">🐾</span>
-                <h2 class="category-name">Animais</h2>
-                <p>Descubra o mundo animal!</p>
-                <div class="category-progress">
-                    <div class="progress-fill" id="progress-animals" style="width: 0%"></div>
-                </div>
-                <div class="level-stars" id="stars-animals">
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                </div>
-            </div>
-
-            <div class="category-card space" onclick="selectCategory('space')">
-                <span class="category-icon">🚀</span>
-                <h2 class="category-name">Espaço</h2>
-                <p>Explore o universo!</p>
-                <div class="category-progress">
-                    <div class="progress-fill" id="progress-space" style="width: 0%"></div>
-                </div>
-                <div class="level-stars" id="stars-space">
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                </div>
-            </div>
-
-            <div class="category-card food" onclick="selectCategory('food')">
-                <span class="category-icon">🍎</span>
-                <h2 class="category-name">Comida</h2>
-                <p>Delícias para encontrar!</p>
-                <div class="category-progress">
-                    <div class="progress-fill" id="progress-food" style="width: 0%"></div>
-                </div>
-                <div class="level-stars" id="stars-food">
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                </div>
-            </div>
-
-            <div class="category-card science" onclick="selectCategory('science')">
-                <span class="category-icon">🔬</span>
-                <h2 class="category-name">Ciência</h2>
-                <p>Descubra a ciência!</p>
-                <div class="category-progress">
-                    <div class="progress-fill" id="progress-science" style="width: 0%"></div>
-                </div>
-                <div class="level-stars" id="stars-science">
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                </div>
-            </div>
-
-            <div class="category-card nature" onclick="selectCategory('nature')">
-                <span class="category-icon">🌿</span>
-                <h2 class="category-name">Natureza</h2>
-                <p>A beleza da natureza!</p>
-                <div class="category-progress">
-                    <div class="progress-fill" id="progress-nature" style="width: 0%"></div>
-                </div>
-                <div class="level-stars" id="stars-nature">
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                    <span class="star">⭐</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Level Selection -->
-        <div class="level-select" id="level-select">
-            <div class="level-header">
-                <button class="back-btn" onclick="backToMenu()">← Voltar</button>
-                <h2 class="level-title" id="level-title">
-                    <span id="category-emoji">🐾</span>
-                    <span id="category-name-display">Animais</span>
-                </h2>
-                <div></div>
-            </div>
-            <div class="levels-grid" id="levels-grid">
-                <!-- Levels will be generated here -->
-            </div>
-        </div>
-
-        <!-- Game Area -->
-        <div class="game-area" id="game-area">
-            <div class="game-info">
-                <div class="game-level-info">
-                    <button class="back-btn" onclick="backToLevels()">← Níveis</button>
-                    <span id="current-level-display" style="font-size: 1.3em; font-weight: bold;">Nível 1</span>
-                </div>
-                <div class="timer" id="timer">⏱️ 00:00</div>
-                <div class="found-counter">
-                    Encontradas: <span id="found-count">0</span>/<span id="total-words">0</span>
-                </div>
-            </div>
-
-            <div class="game-content">
-                <div class="grid-container">
-                    <div class="word-grid" id="word-grid">
-                        <!-- Grid will be generated here -->
-                    </div>
-                </div>
-
-                <div class="word-list-container">
-                    <h3 class="word-list-title">🎯 Palavras para Encontrar</h3>
-                    <div class="word-list" id="word-list">
-                        <!-- Words will be listed here -->
-                    </div>
-                    <button class="hint-btn" id="hint-btn" onclick="useHint()">
-                        💡 Dica (<span id="hints-left">3</span> restantes)
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Victory Modal -->
-    <div class="modal-overlay" id="victory-modal">
-        <div class="modal">
-            <div class="modal-icon">🎉</div>
-            <h2 class="modal-title">Parabéns!</h2>
-            <div class="modal-stars" id="victory-stars">⭐⭐⭐</div>
-            <p class="modal-text" id="victory-text">Você encontrou todas as palavras!</p>
-            <div class="modal-stats">
-                <div class="modal-stat">
-                    <div class="modal-stat-value" id="victory-time">00:00</div>
-                    <div class="modal-stat-label">Tempo</div>
-                </div>
-                <div class="modal-stat">
-                    <div class="modal-stat-value" id="victory-points">+100</div>
-                    <div class="modal-stat-label">Pontos</div>
-                </div>
-            </div>
-            <div class="modal-buttons">
-                <button class="modal-btn secondary" onclick="backToLevels()">Níveis</button>
-                <button class="modal-btn primary" onclick="nextLevel()">Próximo Nível →</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Surprise Modal -->
-    <div class="modal-overlay surprise-modal" id="surprise-modal">
-        <div class="modal">
-            <div class="modal-icon">🎁</div>
-            <h2 class="modal-title">Surpresa!</h2>
-            <div class="surprise-question" id="surprise-content">
-                <!-- Question content will be inserted here -->
-            </div>
-            <div class="fun-fact" id="fun-fact" style="display: none;">
-                <div class="fun-fact-title">🧠 Você Sabia?</div>
-                <p id="fun-fact-text"></p>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Game Data - 5 Categories with 5 Levels each
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Caça-Palavras Mágico - Jogo Educativo</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Comic Sans MS',Chalkboard,cursive;background:linear-gradient(135deg,#667eea 0,#764ba2 50%,#f093fb 100%);min-height:100vh;overflow-x:hidden}.bubbles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:0}.bubble{position:absolute;bottom:-100px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.8),rgba(255,255,255,.2));border-radius:50%;animation:float-up linear infinite}@keyframes float-up{0%{transform:translateY(0) rotate(0);opacity:.8}100%{transform:translateY(-110vh) rotate(720deg);opacity:0}}.container{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:20px}.game-header{text-align:center;padding:20px;background:rgba(255,255,255,.95);border-radius:25px;margin-bottom:20px;box-shadow:0 10px 40px rgba(0,0,0,.2)}.game-title{font-size:2.5em;background:linear-gradient(45deg,#ff6b6b,#feca57,#48dbfb,#ff9ff3,#54a0ff);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:rainbow 3s ease infinite;text-shadow:2px 2px 4px rgba(0,0,0,.1)}@keyframes rainbow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}.game-subtitle{color:#666;font-size:1.2em;margin-top:5px}.stats-bar{display:flex;justify-content:center;gap:30px;flex-wrap:wrap;margin-top:15px}.stat-item{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:10px 20px;border-radius:25px;font-weight:700;box-shadow:0 4px 15px rgba(102,126,234,.4)}.stat-item span{font-size:1.3em}.main-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:25px;padding:20px}.category-card{background:#fff;border-radius:25px;padding:30px;text-align:center;cursor:pointer;transition:all .4s cubic-bezier(.175, .885, .32, 1.275);box-shadow:0 10px 30px rgba(0,0,0,.15);position:relative;overflow:hidden}.category-card::before{content:'';position:absolute;top:0;left:0;right:0;height:8px;border-radius:25px 25px 0 0}.category-card.animals::before{background:linear-gradient(90deg,#ff9a9e,#fecfef)}.category-card.space::before{background:linear-gradient(90deg,#667eea,#764ba2)}.category-card.food::before{background:linear-gradient(90deg,#f093fb,#f5576c)}.category-card.science::before{background:linear-gradient(90deg,#4facfe,#00f2fe)}.category-card.nature::before{background:linear-gradient(90deg,#43e97b,#38f9d7)}.category-card:hover{transform:translateY(-10px) scale(1.03);box-shadow:0 20px 50px rgba(0,0,0,.25)}.category-icon{font-size:4em;margin-bottom:15px;display:block;animation:bounce 2s ease infinite}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}.category-name{font-size:1.8em;color:#333;margin-bottom:10px}.category-progress{background:#eee;border-radius:10px;height:12px;overflow:hidden;margin-top:15px}.progress-fill{height:100%;border-radius:10px;transition:width .5s ease}.category-card.animals .progress-fill{background:linear-gradient(90deg,#ff9a9e,#fecfef)}.category-card.space .progress-fill{background:linear-gradient(90deg,#667eea,#764ba2)}.category-card.food .progress-fill{background:linear-gradient(90deg,#f093fb,#f5576c)}.category-card.science .progress-fill{background:linear-gradient(90deg,#4facfe,#00f2fe)}.category-card.nature .progress-fill{background:linear-gradient(90deg,#43e97b,#38f9d7)}.level-stars{display:flex;justify-content:center;gap:5px;margin-top:10px}.star{font-size:1.5em;color:#ddd;transition:all .3s ease}.star.earned{color:gold;text-shadow:0 0 10px rgba(255,215,0,.5)}.level-select{display:none;background:#fff;border-radius:25px;padding:30px;box-shadow:0 10px 40px rgba(0,0,0,.2)}.level-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}.back-btn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;padding:12px 25px;border-radius:25px;font-size:1.1em;cursor:pointer;transition:all .3s ease;font-family:inherit}.back-btn:hover{transform:scale(1.05);box-shadow:0 5px 20px rgba(102,126,234,.5)}.level-title{font-size:2em;display:flex;align-items:center;gap:15px}.levels-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:15px}.level-btn{aspect-ratio:1;background:#fff;border:3px solid #667eea;border-radius:20px;font-size:2em;font-weight:700;color:#667eea;cursor:pointer;transition:all .3s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit}.level-btn:hover:not(.locked){background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;transform:scale(1.1);box-shadow:0 10px 30px rgba(102,126,234,.4)}.level-btn.completed{background:linear-gradient(135deg,#43e97b,#38f9d7);border-color:#43e97b;color:#fff}.level-btn.locked{background:#eee;border-color:#ccc;color:#999;cursor:not-allowed}.level-btn .level-stars-mini{font-size:.4em;margin-top:5px}.game-area{display:none;background:#fff;border-radius:25px;padding:25px;box-shadow:0 10px 40px rgba(0,0,0,.2)}.game-info{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:20px;padding-bottom:20px;border-bottom:3px dashed #eee}.game-level-info{display:flex;align-items:center;gap:15px}.timer{font-size:1.5em;font-weight:700;color:#667eea;background:rgba(102,126,234,.1);padding:10px 20px;border-radius:15px}.timer.warning{color:#f39c12;background:rgba(243,156,18,.1);animation:pulse .5s ease infinite}.timer.danger{color:#e74c3c;background:rgba(231,76,60,.1);animation:pulse .3s ease infinite}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}.found-counter{font-size:1.3em;color:#333}.game-content{display:flex;gap:30px;flex-wrap:wrap;justify-content:center}.grid-container{flex:1;min-width:300px;max-width:600px}.word-grid{display:grid;gap:3px;background:linear-gradient(135deg,#667eea,#764ba2);padding:10px;border-radius:15px;user-select:none}.grid-cell{aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.2em;font-weight:700;color:#333;border-radius:8px;cursor:pointer;transition:all .2s ease;text-transform:uppercase}.grid-cell:hover{background:#f0f0ff;transform:scale(1.1);z-index:1}.grid-cell.selected{background:linear-gradient(135deg,#ffeaa7,#fdcb6e);color:#333;transform:scale(1.1);z-index:1}.grid-cell.found{background:linear-gradient(135deg,#55efc4,#00b894);color:#fff;animation:found-pop .5s ease}@keyframes found-pop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}.word-list-container{flex:0 0 280px}.word-list-title{font-size:1.5em;color:#667eea;margin-bottom:15px;text-align:center}.word-list{display:grid;gap:10px}.word-item{background:#f8f9fa;border-radius:15px;padding:12px 15px;display:flex;align-items:center;gap:12px;transition:all .3s ease;border:2px solid transparent}.word-item:hover{border-color:#667eea;transform:translateX(5px)}.word-item.found{background:linear-gradient(135deg,#55efc4,#00b894);color:#fff}.word-item.found .word-text{text-decoration:line-through}.word-hint{font-size:1.8em;width:45px;text-align:center}.word-text{font-size:1.1em;font-weight:700;flex:1}.word-check{font-size:1.3em}.hint-btn{display:block;width:100%;margin-top:15px;padding:15px;background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;border:none;border-radius:15px;font-size:1.2em;font-weight:700;cursor:pointer;transition:all .3s ease;font-family:inherit}.hint-btn:hover:not(:disabled){transform:scale(1.03);box-shadow:0 5px 20px rgba(240,147,251,.5)}.hint-btn:disabled{background:#ccc;cursor:not-allowed}.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;padding:20px}.modal-overlay.active{display:flex}.modal{background:#fff;border-radius:30px;padding:40px;max-width:500px;width:100%;text-align:center;animation:modal-pop .5s cubic-bezier(.175,.885,.32,1.275)}@keyframes modal-pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}.modal-icon{font-size:5em;margin-bottom:20px;animation:bounce 1s ease infinite}.modal-title{font-size:2em;color:#333;margin-bottom:15px}.modal-text{font-size:1.2em;color:#666;margin-bottom:25px;line-height:1.6}.modal-stars{font-size:3em;margin-bottom:20px}.modal-stats{display:flex;justify-content:center;gap:30px;margin-bottom:25px}.modal-stat{text-align:center}.modal-stat-value{font-size:2em;font-weight:700;color:#667eea}.modal-stat-label{font-size:.9em;color:#999}.modal-buttons{display:flex;gap:15px;justify-content:center;flex-wrap:wrap}.modal-btn{padding:15px 30px;border:none;border-radius:25px;font-size:1.1em;font-weight:700;cursor:pointer;transition:all .3s ease;font-family:inherit}.modal-btn.primary{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}.modal-btn.secondary{background:#f0f0f0;color:#333}.modal-btn:hover{transform:scale(1.05);box-shadow:0 5px 20px rgba(0,0,0,.2)}.surprise-modal .modal{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}.surprise-modal .modal-text,.surprise-modal .modal-title{color:#fff}.surprise-question{background:rgba(255,255,255,.2);padding:20px;border-radius:15px;margin:20px 0}.surprise-question h3{font-size:1.3em;margin-bottom:15px}.surprise-options{display:grid;gap:10px}.surprise-option{padding:15px;background:rgba(255,255,255,.9);color:#333;border:none;border-radius:10px;font-size:1.1em;cursor:pointer;transition:all .3s ease;font-family:inherit}.surprise-option:hover{transform:scale(1.03);background:#fff}.surprise-option.correct{background:#55efc4;color:#fff;animation:correct-flash .5s ease}.surprise-option.wrong{background:#ff7675;color:#fff;animation:shake .5s ease}@keyframes correct-flash{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}.fun-fact{background:rgba(255,255,255,.2);padding:20px;border-radius:15px;margin-top:20px}.fun-fact-title{font-size:1.2em;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px}.confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2000}.confetti{position:absolute;width:10px;height:10px;animation:confetti-fall linear forwards}@keyframes confetti-fall{0%{transform:translateY(-10vh) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}@media (max-width:768px){.game-title{font-size:1.8em}.stats-bar{gap:10px}.stat-item{padding:8px 15px;font-size:.9em}.category-card{padding:20px}.category-icon{font-size:3em}.levels-grid{grid-template-columns:repeat(3,1fr)}.level-btn{font-size:1.5em}.game-content{flex-direction:column}.word-list-container{flex:1;width:100%}.grid-cell{font-size:.9em}.modal{padding:25px}.modal-icon{font-size:3em}}.hint-flash{animation:hint-glow 1s ease infinite}@keyframes hint-glow{0%,100%{box-shadow:0 0 5px rgba(102,126,234,.5)}50%{box-shadow:0 0 20px rgba(102,126,234,.8)}}.achievement-popup{position:fixed;top:20px;right:20px;background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;padding:20px 30px;border-radius:20px;font-weight:700;z-index:3000;animation:slide-in .5s ease,slide-out .5s ease 2.5s forwards;display:flex;align-items:center;gap:15px}@keyframes slide-in{0%{transform:translateX(100%);opacity:0}100%{transform:translateX(0);opacity:1}}@keyframes slide-out{0%{transform:translateX(0);opacity:1}100%{transform:translateX(100%);opacity:0}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="bubbles" id="bubbles"></div> <div class="confetti-container" id="confetti"></div> <div class="container"> <header class="game-header"> <h1 class="game-title">🔍 Caça-Palavras Mágico 🌟</h1> <p class="game-subtitle">Encontre as palavras escondidas e aprenda brincando!</p> <div class="stats-bar"> <div class="stat-item"> <span>⭐</span> <span id="total-stars">0</span> Estrelas </div> <div class="stat-item"> <span>🏆</span> <span id="total-completed">0</span>/25 Níveis </div> <div class="stat-item"> <span>💎</span> <span id="total-points">0</span> Pontos </div> </div> </header> <div class="main-menu" id="main-menu"> <div class="category-card animals" onclick="selectCategory('animals')"> <span class="category-icon">🐾</span> <h2 class="category-name">Animais</h2> <p>Descubra o mundo animal!</p> <div class="category-progress"> <div class="progress-fill" id="progress-animals" style="width:0%"></div> </div> <div class="level-stars" id="stars-animals"> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> </div> </div> <div class="category-card space" onclick="selectCategory('space')"> <span class="category-icon">🚀</span> <h2 class="category-name">Espaço</h2> <p>Explore o universo!</p> <div class="category-progress"> <div class="progress-fill" id="progress-space" style="width:0%"></div> </div> <div class="level-stars" id="stars-space"> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> </div> </div> <div class="category-card food" onclick="selectCategory('food')"> <span class="category-icon">🍎</span> <h2 class="category-name">Comida</h2> <p>Delícias para encontrar!</p> <div class="category-progress"> <div class="progress-fill" id="progress-food" style="width:0%"></div> </div> <div class="level-stars" id="stars-food"> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> </div> </div> <div class="category-card science" onclick="selectCategory('science')"> <span class="category-icon">🔬</span> <h2 class="category-name">Ciência</h2> <p>Descubra a ciência!</p> <div class="category-progress"> <div class="progress-fill" id="progress-science" style="width:0%"></div> </div> <div class="level-stars" id="stars-science"> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> </div> </div> <div class="category-card nature" onclick="selectCategory('nature')"> <span class="category-icon">🌿</span> <h2 class="category-name">Natureza</h2> <p>A beleza da natureza!</p> <div class="category-progress"> <div class="progress-fill" id="progress-nature" style="width:0%"></div> </div> <div class="level-stars" id="stars-nature"> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> <span class="star">⭐</span> </div> </div> </div> <div class="level-select" id="level-select"> <div class="level-header"> <button class="back-btn" onclick="backToMenu()">← Voltar</button> <h2 class="level-title" id="level-title"> <span id="category-emoji">🐾</span> <span id="category-name-display">Animais</span> </h2> <div></div> </div> <div class="levels-grid" id="levels-grid"> </div> </div> <div class="game-area" id="game-area"> <div class="game-info"> <div class="game-level-info"> <button class="back-btn" onclick="backToLevels()">← Níveis</button> <span id="current-level-display" style="font-size:1.3em;font-weight:700">Nível 1</span> </div> <div class="timer" id="timer">⏱️ 00:00</div> <div class="found-counter"> Encontradas: <span id="found-count">0</span>/<span id="total-words">0</span> </div> </div> <div class="game-content"> <div class="grid-container"> <div class="word-grid" id="word-grid"> </div> </div> <div class="word-list-container"> <h3 class="word-list-title">🎯 Palavras para Encontrar</h3> <div class="word-list" id="word-list"> </div> <button class="hint-btn" id="hint-btn" onclick="useHint()"> 💡 Dica (<span id="hints-left">3</span> restantes) </button> </div> </div> </div> </div> <div class="modal-overlay" id="victory-modal"> <div class="modal"> <div class="modal-icon">🎉</div> <h2 class="modal-title">Parabéns!</h2> <div class="modal-stars" id="victory-stars">⭐⭐⭐</div> <p class="modal-text" id="victory-text">Você encontrou todas as palavras!</p> <div class="modal-stats"> <div class="modal-stat"> <div class="modal-stat-value" id="victory-time">00:00</div> <div class="modal-stat-label">Tempo</div> </div> <div class="modal-stat"> <div class="modal-stat-value" id="victory-points">+100</div> <div class="modal-stat-label">Pontos</div> </div> </div> <div class="modal-buttons"> <button class="modal-btn secondary" onclick="backToLevels()">Níveis</button> <button class="modal-btn primary" onclick="nextLevel()">Próximo Nível →</button> </div> </div> </div> <div class="modal-overlay surprise-modal" id="surprise-modal"> <div class="modal"> <div class="modal-icon">🎁</div> <h2 class="modal-title">Surpresa!</h2> <div class="surprise-question" id="surprise-content"> </div> <div class="fun-fact" id="fun-fact" style="display:none"> <div class="fun-fact-title">🧠 Você Sabia?</div> <p id="fun-fact-text"></p> </div> </div> </div> <script> // Game Data - 5 Categories with 5 Levels each
         const gameData = {
             animals: {
                 name: 'Animais',
@@ -1032,15 +40,15 @@
                         gridSize: 8,
                         words: [
                             { word: 'GATO', hint: '🐱' },
-                            { word: 'CêO', hint: '🐕' },
+                            { word: 'Cão', hint: '🐕' },
                             { word: 'PATO', hint: '🦆' },
                             { word: 'URSO', hint: '🐻' },
-                            { word: 'LEêO', hint: '🦁' }
+                            { word: 'LEão', hint: '🦁' }
                         ],
                         timeLimit: 180,
                         surprise: {
                             question: 'Qual animal é conhecido como o rei da selva?',
-                            options: ['Elefante', 'Leêo', 'Tigre', 'Urso'],
+                            options: ['Elefante', 'Leão', 'Tigre', 'Urso'],
                             correct: 1,
                             fact: 'Os leões vivem em grupos chamados alcateias, e as fêmeas fazem a maior parte da caça!'
                         }
@@ -1068,7 +76,7 @@
                         gridSize: 12,
                         words: [
                             { word: 'ELEFANTE', hint: '🐘' },
-                            { word: 'TUBARêO', hint: '🦈' },
+                            { word: 'TUBARão', hint: '🦈' },
                             { word: 'BALEIA', hint: '🐋' },
                             { word: 'PAPAGAIO', hint: '🦜' },
                             { word: 'PINGUIM', hint: '🐧' },
@@ -1080,7 +88,7 @@
                         timeLimit: 300,
                         surprise: {
                             question: 'Qual é o maior animal do planeta?',
-                            options: ['Elefante africano', 'Baleia-azul', 'Tubarêo-baleia', 'Girafa'],
+                            options: ['Elefante africano', 'Baleia-azul', 'Tubarão-baleia', 'Girafa'],
                             correct: 1,
                             fact: 'A baleia-azul pode pesar até 180 toneladas e ter 30 metros de comprimento - maior que qualquer dinossauro!'
                         }
@@ -1090,7 +98,7 @@
                         words: [
                             { word: 'CROCODILO', hint: '🐊' },
                             { word: 'TARTARUGA', hint: '🐢' },
-                            { word: 'CAMALEêO', hint: '🦎' },
+                            { word: 'CAMALEão', hint: '🦎' },
                             { word: 'FLAMINGO', hint: '🦩' },
                             { word: 'ORANGOTANGO', hint: '🦧' },
                             { word: 'RINOCERONTE', hint: '🦏' },
@@ -1103,16 +111,16 @@
                         timeLimit: 360,
                         surprise: {
                             question: 'Qual animal pode mudar de cor para se camuflar?',
-                            options: ['Leopardo', 'Camaleêo', 'Flamingo', 'Coruja'],
+                            options: ['Leopardo', 'Camaleão', 'Flamingo', 'Coruja'],
                             correct: 1,
-                            fact: 'Os camaleões mudam de cor nêo só para camuflagem, mas também para comunicar emoções e regular temperatura!'
+                            fact: 'Os camaleões mudam de cor não só para camuflagem, mas também para comunicar emoções e regular temperatura!'
                         }
                     },
                     {
                         gridSize: 15,
                         words: [
                             { word: 'ORNITORRINCO', hint: '🦫' },
-                            { word: 'ESCORPIêO', hint: '🦂' },
+                            { word: 'ESCORPIão', hint: '🦂' },
                             { word: 'PREGUIÇA', hint: '🦥' },
                             { word: 'JAVALI', hint: '🐗' },
                             { word: 'ESQUILO', hint: '🐿️' },
@@ -1130,7 +138,7 @@
                             question: 'Qual animal dorme cerca de 20 horas por dia?',
                             options: ['Gato', 'Coala', 'Preguiça', 'Urso'],
                             correct: 2,
-                            fact: 'As preguiças sêo têo lentas que algas crescem em seu pelo, ajudando na camuflagem nas árvores!'
+                            fact: 'As preguiças são tão lentas que algas crescem em seu pelo, ajudando na camuflagem nas árvores!'
                         }
                     }
                 ]
@@ -1173,7 +181,7 @@
                             question: 'Qual planeta é conhecido como "Planeta Vermelho"?',
                             options: ['Júpiter', 'Saturno', 'Marte', 'Vênus'],
                             correct: 2,
-                            fact: 'Marte tem o maior vulcêo do sistema solar, o Monte Olimpo, com 22 km de altura!'
+                            fact: 'Marte tem o maior vulcão do sistema solar, o Monte Olimpo, com 22 km de altura!'
                         }
                     },
                     {
@@ -1194,7 +202,7 @@
                             question: 'Qual planeta tem os famosos anéis visíveis?',
                             options: ['Júpiter', 'Saturno', 'Urano', 'Netuno'],
                             correct: 1,
-                            fact: 'Os anéis de Saturno sêo feitos principalmente de gelo e rocha, e têm milhares de quilômetros de largura!'
+                            fact: 'Os anéis de Saturno são feitos principalmente de gelo e rocha, e têm milhares de quilômetros de largura!'
                         }
                     },
                     {
@@ -1202,11 +210,11 @@
                         words: [
                             { word: 'ASTRONAUTA', hint: '👨‍🚀' },
                             { word: 'TELESCOPIO', hint: '🔭' },
-                            { word: 'GRAVITAÇêO', hint: '⬇️' },
-                            { word: 'CONSTELAÇêO', hint: '✨' },
+                            { word: 'GRAVITAÇão', hint: '⬇️' },
+                            { word: 'CONSTELAÇão', hint: '✨' },
                             { word: 'ATMOSFERA', hint: '🌫️' },
                             { word: 'MERCURIO', hint: '🟡' },
-                            { word: 'PLUTêO', hint: '❄️' },
+                            { word: 'PLUTão', hint: '❄️' },
                             { word: 'NEBULOSA', hint: '🌈' },
                             { word: 'SUPERNOVA', hint: '💥' },
                             { word: 'ASTEROIDE', hint: '🪨' },
@@ -1225,10 +233,10 @@
                         words: [
                             { word: 'BURACO NEGRO', hint: '🕳️' },
                             { word: 'VIA LACTEA', hint: '🌌' },
-                            { word: 'ESTAÇêO', hint: '🛸' },
+                            { word: 'ESTAÇão', hint: '🛸' },
                             { word: 'GRAVIDADE', hint: '🍎' },
-                            { word: 'ROTAÇêO', hint: '🔄' },
-                            { word: 'TRANSLAÇêO', hint: '🌍' },
+                            { word: 'ROTAÇão', hint: '🔄' },
+                            { word: 'TRANSLAÇão', hint: '🌍' },
                             { word: 'CRATERAS', hint: '🌑' },
                             { word: 'QUASAR', hint: '💫' },
                             { word: 'PULSAR', hint: '📡' },
@@ -1242,7 +250,7 @@
                             question: 'Quantos planetas há em nosso sistema solar?',
                             options: ['7', '8', '9', '10'],
                             correct: 1,
-                            fact: 'Em 2006, Plutêo foi reclassificado como "planeta anêo", deixando nosso sistema solar com 8 planetas oficiais!'
+                            fact: 'Em 2006, Plutão foi reclassificado como "planeta anão", deixando nosso sistema solar com 8 planetas oficiais!'
                         }
                     }
                 ]
@@ -1266,7 +274,7 @@
                             question: 'Qual fruta é usada para fazer vinho?',
                             options: ['Maçê', 'Laranja', 'Uva', 'Banana'],
                             correct: 2,
-                            fact: 'Existem mais de 10.000 variedades de uvas no mundo, mas apenas algumas sêo usadas para fazer vinho!'
+                            fact: 'Existem mais de 10.000 variedades de uvas no mundo, mas apenas algumas são usadas para fazer vinho!'
                         }
                     },
                     {
@@ -1298,7 +306,7 @@
                             { word: 'ABACAXI', hint: '🍍' },
                             { word: 'MELANCIA', hint: '🍉' },
                             { word: 'BATATA', hint: '🥔' },
-                            { word: 'FEIJêO', hint: '🫘' },
+                            { word: 'FEIJão', hint: '🫘' },
                             { word: 'MANTEIGA', hint: '🧈' }
                         ],
                         timeLimit: 300,
@@ -1306,16 +314,16 @@
                             question: 'De onde vem o chocolate?',
                             options: ['Das vacas', 'Das árvores de cacau', 'Das abelhas', 'Das montanhas'],
                             correct: 1,
-                            fact: 'O cacau era têo valioso para os Astecas que eles usavam as sementes como dinheiro!'
+                            fact: 'O cacau era tão valioso para os Astecas que eles usavam as sementes como dinheiro!'
                         }
                     },
                     {
                         gridSize: 14,
                         words: [
-                            { word: 'MACARRêO', hint: '🍝' },
+                            { word: 'MACARRão', hint: '🍝' },
                             { word: 'BRIGADEIRO', hint: '🍫' },
                             { word: 'PIPOCA', hint: '🍿' },
-                            { word: 'PIMENTêO', hint: '🫑' },
+                            { word: 'PIMENTão', hint: '🫑' },
                             { word: 'COGUMELO', hint: '🍄' },
                             { word: 'PEPINO', hint: '🥒' },
                             { word: 'ALFACE', hint: '🥬' },
@@ -1347,14 +355,14 @@
                             { word: 'ROSQUINHA', hint: '🍩' },
                             { word: 'CUPCAKE', hint: '🧁' },
                             { word: 'BROCOLIS', hint: '🥦' },
-                            { word: 'CAMARêO', hint: '🦐' }
+                            { word: 'CAMARão', hint: '🦐' }
                         ],
                         timeLimit: 420,
                         surprise: {
                             question: 'Qual é a fruta mais consumida no mundo?',
                             options: ['Maçê', 'Laranja', 'Banana', 'Uva'],
                             correct: 2,
-                            fact: 'Mais de 100 bilhões de bananas sêo consumidas anualmente no mundo!'
+                            fact: 'Mais de 100 bilhões de bananas são consumidas anualmente no mundo!'
                         }
                     }
                 ]
@@ -1425,8 +433,8 @@
                         gridSize: 14,
                         words: [
                             { word: 'FOTOSSÍNTESE', hint: '🌱' },
-                            { word: 'EVAPORAÇêO', hint: '♨️' },
-                            { word: 'CONDENSAÇêO', hint: '💧' },
+                            { word: 'EVAPORAÇão', hint: '♨️' },
+                            { word: 'CONDENSAÇão', hint: '💧' },
                             { word: 'MAGNETISMO', hint: '🧲' },
                             { word: 'ELETRICIDADE', hint: '⚡' },
                             { word: 'MICROSCÓPIO', hint: '🔬' },
@@ -1450,16 +458,16 @@
                             { word: 'LABORATÓRIO', hint: '🔬' },
                             { word: 'EXPERIMENTO', hint: '🧪' },
                             { word: 'HIPÓTESE', hint: '💭' },
-                            { word: 'REAÇêO', hint: '💥' },
+                            { word: 'REAÇão', hint: '💥' },
                             { word: 'ELEMENTO', hint: '📊' },
                             { word: 'COMPOSTO', hint: '🔗' },
-                            { word: 'SOLUÇêO', hint: '🧴' },
+                            { word: 'SOLUÇão', hint: '🧴' },
                             { word: 'MATÉRIA', hint: '🔲' },
                             { word: 'FORÇA', hint: '💪' },
                             { word: 'VELOCIDADE', hint: '🏃' },
-                            { word: 'ACELERAÇêO', hint: '📈' },
+                            { word: 'ACELERAÇão', hint: '📈' },
                             { word: 'DENSIDADE', hint: '📦' },
-                            { word: 'PRESSêO', hint: '🔽' }
+                            { word: 'PRESSão', hint: '🔽' }
                         ],
                         timeLimit: 420,
                         surprise: {
@@ -1506,8 +514,8 @@
                         ],
                         timeLimit: 240,
                         surprise: {
-                            question: 'De que sêo feitas as nuvens?',
-                            options: ['Algodêo', 'Fumaça', 'Gotículas de água', 'Poeira'],
+                            question: 'De que são feitas as nuvens?',
+                            options: ['Algodão', 'Fumaça', 'Gotículas de água', 'Poeira'],
                             correct: 2,
                             fact: 'Uma nuvem média pesa cerca de 500.000 kg - o mesmo que 100 elefantes!'
                         }
@@ -1516,7 +524,7 @@
                         gridSize: 12,
                         words: [
                             { word: 'MONTANHA', hint: '⛰️' },
-                            { word: 'VULCêO', hint: '🌋' },
+                            { word: 'VULCão', hint: '🌋' },
                             { word: 'FLORESTA', hint: '🌲' },
                             { word: 'CACHOEIRA', hint: '💦' },
                             { word: 'DESERTO', hint: '🏜️' },
@@ -1538,7 +546,7 @@
                         words: [
                             { word: 'TERREMOTO', hint: '🫨' },
                             { word: 'MAREMOTO', hint: '🌊' },
-                            { word: 'FURACêO', hint: '🌀' },
+                            { word: 'FURACão', hint: '🌀' },
                             { word: 'GELEIRA', hint: '🧊' },
                             { word: 'CAVERNA', hint: '🕳️' },
                             { word: 'PÂNTANO', hint: '🐸' },
@@ -1550,7 +558,7 @@
                         ],
                         timeLimit: 360,
                         surprise: {
-                            question: 'Qual ecossistema é conhecido como "pulmêo do mundo"?',
+                            question: 'Qual ecossistema é conhecido como "pulmão do mundo"?',
                             options: ['Oceano', 'Floresta Amazônica', 'Tundra', 'Deserto'],
                             correct: 1,
                             fact: 'A Floresta Amazônica abriga mais de 400 bilhões de árvores de 16.000 espécies diferentes!'
@@ -1563,11 +571,11 @@
                             { word: 'ECOSSISTEMA', hint: '🏞️' },
                             { word: 'SUSTENTÁVEL', hint: '♻️' },
                             { word: 'RECICLAGEM', hint: '♻️' },
-                            { word: 'POLUIÇêO', hint: '🏭' },
+                            { word: 'POLUIÇão', hint: '🏭' },
                             { word: 'AQUECIMENTO', hint: '🌡️' },
-                            { word: 'EXTINÇêO', hint: '🦤' },
-                            { word: 'PRESERVAÇêO', hint: '🌱' },
-                            { word: 'EROSêO', hint: '🏜️' },
+                            { word: 'EXTINÇão', hint: '🦤' },
+                            { word: 'PRESERVAÇão', hint: '🌱' },
+                            { word: 'EROSão', hint: '🏜️' },
                             { word: 'NASCENTE', hint: '💧' },
                             { word: 'ATMOSFERA', hint: '🌫️' },
                             { word: 'CAMADA', hint: '🌎' },
@@ -1578,7 +586,7 @@
                             question: 'Quanto tempo leva para uma garrafa plástica se decompor?',
                             options: ['10 anos', '50 anos', '450 anos', '1000 anos'],
                             correct: 2,
-                            fact: 'Cada minuto, 1 milhêo de garrafas plásticas sêo compradas no mundo. Reciclar é muito importante!'
+                            fact: 'Cada minuto, 1 milhão de garrafas plásticas são compradas no mundo. Reciclar é muito importante!'
                         }
                     }
                 ]
@@ -2240,7 +1248,45 @@
             loadProgress();
         }
 
-        init();
-    </script>
-</body>
-</html>
+        init(); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

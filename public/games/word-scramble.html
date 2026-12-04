@@ -1,350 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Forma Palavras - EAI Games</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: linear-gradient(135deg, #EC4899 0%, #F472B6 50%, #F9A8D4 100%);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      padding: 1rem;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
     }
-    .game-container {
-      background: white;
-      border-radius: 2rem;
-      padding: 1.5rem;
-      max-width: 500px;
-      width: 100%;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-    }
-    h1 {
-      text-align: center;
-      color: #EC4899;
-      font-size: 1.8rem;
-      margin-bottom: 0.5rem;
-    }
-    .subtitle {
-      text-align: center;
-      color: #666;
-      margin-bottom: 1rem;
-    }
-    .stats {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-    .stat {
-      text-align: center;
-      background: linear-gradient(135deg, #FCE7F3, #FBCFE8);
-      padding: 0.5rem 1rem;
-      border-radius: 1rem;
-    }
-    .stat-value {
-      font-size: 1.3rem;
-      font-weight: bold;
-      color: #EC4899;
-    }
-    .stat-label {
-      font-size: 0.7rem;
-      color: #BE185D;
-    }
-    .difficulty {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-    }
-    .diff-btn {
-      padding: 0.5rem 1rem;
-      border: 2px solid #FCE7F3;
-      border-radius: 0.75rem;
-      background: white;
-      cursor: pointer;
-      font-weight: bold;
-      transition: all 0.2s;
-    }
-    .diff-btn.active {
-      border-color: #EC4899;
-      background: #FCE7F3;
-      color: #BE185D;
-    }
-    .category-badge {
-      display: block;
-      text-align: center;
-      background: #EC4899;
-      color: white;
-      padding: 0.5rem 1rem;
-      border-radius: 1rem;
-      margin-bottom: 1rem;
-      font-weight: bold;
-    }
-    .hint-area {
-      background: linear-gradient(135deg, #1E1B4B, #312E81);
-      border-radius: 1rem;
-      padding: 1.5rem;
-      text-align: center;
-      margin-bottom: 1rem;
-    }
-    .hint-image {
-      font-size: 4rem;
-      margin-bottom: 0.5rem;
-    }
-    .hint-text {
-      color: #A5B4FC;
-      font-size: 1rem;
-    }
-    .word-slots {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-    }
-    .slot {
-      width: 50px;
-      height: 60px;
-      background: #F3F4F6;
-      border: 3px dashed #D1D5DB;
-      border-radius: 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-      font-weight: bold;
-      color: #1E1B4B;
-      text-transform: uppercase;
-      transition: all 0.2s;
-    }
-    .slot.filled {
-      background: #FCE7F3;
-      border: 3px solid #F472B6;
-    }
-    .slot.correct {
-      background: #D1FAE5;
-      border-color: #10B981;
-      animation: popIn 0.3s ease;
-    }
-    .slot.wrong {
-      background: #FEE2E2;
-      border-color: #EF4444;
-      animation: shake 0.3s ease;
-    }
-    @keyframes popIn {
-      50% { transform: scale(1.2); }
-    }
-    @keyframes shake {
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-    .letter-pool {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-      min-height: 70px;
-    }
-    .letter {
-      width: 50px;
-      height: 60px;
-      background: linear-gradient(135deg, #EC4899, #BE185D);
-      border: none;
-      border-radius: 0.75rem;
-      color: white;
-      font-size: 1.8rem;
-      font-weight: bold;
-      cursor: pointer;
-      text-transform: uppercase;
-      transition: all 0.2s;
-      box-shadow: 0 4px 10px rgba(236, 72, 153, 0.3);
-    }
-    .letter:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.4);
-    }
-    .letter:active {
-      transform: scale(0.95);
-    }
-    .letter.used {
-      opacity: 0.3;
-      cursor: not-allowed;
-      transform: none;
-    }
-    .actions {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-    }
-    .btn {
-      padding: 0.75rem 1.5rem;
-      border: none;
-      border-radius: 1rem;
-      font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #EC4899, #BE185D);
-      color: white;
-    }
-    .btn-primary:hover {
-      transform: scale(1.05);
-    }
-    .btn-secondary {
-      background: #E5E7EB;
-      color: #374151;
-    }
-    .btn-hint {
-      background: linear-gradient(135deg, #6C67BD, #D97706);
-      color: white;
-    }
-    .message {
-      text-align: center;
-      padding: 1rem;
-      border-radius: 1rem;
-      font-weight: bold;
-      margin-bottom: 1rem;
-      display: none;
-    }
-    .message.show {
-      display: block;
-      animation: fadeIn 0.3s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    .message.success { background: #D1FAE5; color: #065F46; }
-    .message.error { background: #FEE2E2; color: #991B1B; }
-    .timer {
-      text-align: center;
-      font-size: 2rem;
-      font-weight: bold;
-      color: #EC4899;
-      margin-bottom: 1rem;
-    }
-    .timer.warning {
-      color: #EF4444;
-      animation: pulse 0.5s ease infinite;
-    }
-    @keyframes pulse {
-      50% { transform: scale(1.1); }
-    }
-    .lives {
-      display: flex;
-      justify-content: center;
-      gap: 0.25rem;
-      margin-bottom: 1rem;
-    }
-    .life {
-      font-size: 1.5rem;
-      transition: all 0.3s;
-    }
-    .life.lost {
-      opacity: 0.2;
-      transform: scale(0.8);
-    }
-  
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body>
-  <div class="game-container">
-    <h1>✨ Forma Palavras</h1>
-    <p class="subtitle">Organize as letras e forme a palavra!</p>
-
-    <div class="difficulty">
-      <button class="diff-btn active" data-level="easy">Fácil</button>
-      <button class="diff-btn" data-level="medium">Médio</button>
-      <button class="diff-btn" data-level="hard">Difícil</button>
-    </div>
-
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-value" id="score">0</div>
-        <div class="stat-label">Pontos</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="level">1</div>
-        <div class="stat-label">Nível</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="streak">0</div>
-        <div class="stat-label">Sequência</div>
-      </div>
-    </div>
-
-    <div class="lives" id="lives">
-      <span class="life">💖</span>
-      <span class="life">💖</span>
-      <span class="life">💖</span>
-    </div>
-
-    <div class="timer" id="timer">⏱️ 30</div>
-
-    <span class="category-badge" id="category">🐾 Animais</span>
-
-    <div class="hint-area">
-      <div class="hint-image" id="hintImage">🐕</div>
-      <p class="hint-text" id="hintText">Melhor amigo do homem</p>
-    </div>
-
-    <div class="word-slots" id="wordSlots"></div>
-
-    <div class="letter-pool" id="letterPool"></div>
-
-    <div class="message" id="message"></div>
-
-    <div class="actions">
-      <button class="btn btn-hint" id="hintBtn">💡 Dica</button>
-      <button class="btn btn-secondary" onclick="clearWord()">🔄 Limpar</button>
-      <button class="btn btn-primary" onclick="checkWord()">✓ Verificar</button>
-    </div>
-
-    <button class="btn btn-primary" onclick="resetGame()" style="margin-top: 1rem; width: 100%;">🎮 Novo Jogo</button>
-  </div>
-
-  <script src="eai-wallet.js"></script>
-  <script src="eai-counter.js"></script>
-  <script>document.addEventListener('DOMContentLoaded', () => initEaiCounter('word-scramble'));</script>
-  <script>
-    const words = {
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Forma Palavras - EAI Games</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{background:linear-gradient(135deg,#ec4899 0,#f472b6 50%,#f9a8d4 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif;padding:1rem}.game-container{background:#fff;border-radius:2rem;padding:1.5rem;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}h1{text-align:center;color:#ec4899;font-size:1.8rem;margin-bottom:.5rem}.subtitle{text-align:center;color:#666;margin-bottom:1rem}.stats{display:flex;justify-content:center;gap:1rem;margin-bottom:1rem}.stat{text-align:center;background:linear-gradient(135deg,#fce7f3,#fbcfe8);padding:.5rem 1rem;border-radius:1rem}.stat-value{font-size:1.3rem;font-weight:700;color:#ec4899}.stat-label{font-size:.7rem;color:#be185d}.difficulty{display:flex;justify-content:center;gap:.5rem;margin-bottom:1rem}.diff-btn{padding:.5rem 1rem;border:2px solid #fce7f3;border-radius:.75rem;background:#fff;cursor:pointer;font-weight:700;transition:all .2s}.diff-btn.active{border-color:#ec4899;background:#fce7f3;color:#be185d}.category-badge{display:block;text-align:center;background:#ec4899;color:#fff;padding:.5rem 1rem;border-radius:1rem;margin-bottom:1rem;font-weight:700}.hint-area{background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:1rem;padding:1.5rem;text-align:center;margin-bottom:1rem}.hint-image{font-size:4rem;margin-bottom:.5rem}.hint-text{color:#a5b4fc;font-size:1rem}.word-slots{display:flex;justify-content:center;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}.slot{width:50px;height:60px;background:#f3f4f6;border:3px dashed #d1d5db;border-radius:.75rem;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;color:#1e1b4b;text-transform:uppercase;transition:all .2s}.slot.filled{background:#fce7f3;border:3px solid #f472b6}.slot.correct{background:#d1fae5;border-color:#10b981;animation:popIn .3s ease}.slot.wrong{background:#fee2e2;border-color:#ef4444;animation:shake .3s ease}@keyframes popIn{50%{transform:scale(1.2)}}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.letter-pool{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;min-height:70px}.letter{width:50px;height:60px;background:linear-gradient(135deg,#ec4899,#be185d);border:none;border-radius:.75rem;color:#fff;font-size:1.8rem;font-weight:700;cursor:pointer;text-transform:uppercase;transition:all .2s;box-shadow:0 4px 10px rgba(236,72,153,.3)}.letter:hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(236,72,153,.4)}.letter:active{transform:scale(.95)}.letter.used{opacity:.3;cursor:not-allowed;transform:none}.actions{display:flex;justify-content:center;gap:.5rem;margin-bottom:1rem}.btn{padding:.75rem 1.5rem;border:none;border-radius:1rem;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s}.btn-primary{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff}.btn-primary:hover{transform:scale(1.05)}.btn-secondary{background:#e5e7eb;color:#374151}.btn-hint{background:linear-gradient(135deg,#6c67bd,#d97706);color:#fff}.message{text-align:center;padding:1rem;border-radius:1rem;font-weight:700;margin-bottom:1rem;display:none}.message.show{display:block;animation:fadeIn .3s ease}@keyframes fadeIn{from{opacity:0}to{opacity:1}}.message.success{background:#d1fae5;color:#065f46}.message.error{background:#fee2e2;color:#991b1b}.timer{text-align:center;font-size:2rem;font-weight:700;color:#ec4899;margin-bottom:1rem}.timer.warning{color:#ef4444;animation:pulse .5s ease infinite}@keyframes pulse{50%{transform:scale(1.1)}}.lives{display:flex;justify-content:center;gap:.25rem;margin-bottom:1rem}.life{font-size:1.5rem;transition:all .3s}.life.lost{opacity:.2;transform:scale(.8)}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="game-container"> <h1>✨ Forma Palavras</h1> <p class="subtitle">Organize as letras e forme a palavra!</p> <div class="difficulty"> <button class="diff-btn active" data-level="easy">Fácil</button> <button class="diff-btn" data-level="medium">Médio</button> <button class="diff-btn" data-level="hard">Difícil</button> </div> <div class="stats"> <div class="stat"> <div class="stat-value" id="score">0</div> <div class="stat-label">Pontos</div> </div> <div class="stat"> <div class="stat-value" id="level">1</div> <div class="stat-label">Nível</div> </div> <div class="stat"> <div class="stat-value" id="streak">0</div> <div class="stat-label">Sequência</div> </div> </div> <div class="lives" id="lives"> <span class="life">💖</span> <span class="life">💖</span> <span class="life">💖</span> </div> <div class="timer" id="timer">⏱️ 30</div> <span class="category-badge" id="category">🐾 Animais</span> <div class="hint-area"> <div class="hint-image" id="hintImage">🐕</div> <p class="hint-text" id="hintText">Melhor amigo do homem</p> </div> <div class="word-slots" id="wordSlots"></div> <div class="letter-pool" id="letterPool"></div> <div class="message" id="message"></div> <div class="actions"> <button class="btn btn-hint" id="hintBtn">💡 Dica</button> <button class="btn btn-secondary" onclick="clearWord()">🔄 Limpar</button> <button class="btn btn-primary" onclick="checkWord()">✓ Verificar</button> </div> <button class="btn btn-primary" onclick="resetGame()" style="margin-top:1rem;width:100%">🎮 Novo Jogo</button> </div> <script src="eai-wallet.js"></script> <script src="eai-counter.js"></script> <script>document.addEventListener('DOMContentLoaded', () => initEaiCounter('word-scramble'));</script> <script> const words = {
       easy: [
         { word: 'gato', category: 'Animais', image: '🐱', hint: 'Mia e ronrona' },
         { word: 'casa', category: 'Lugares', image: '🏠', hint: 'Onde moramos' },
@@ -639,7 +324,7 @@
 
     function gameOver() {
       clearInterval(timer);
-      showMessage(`Fim de jogo! Pontuaçêo final: ${score}`, 'error');
+      showMessage(`Fim de jogo! Pontuação final: ${score}`, 'error');
 
       // Final rewards
       if (score >= 100) {
@@ -694,8 +379,45 @@
     });
 
     // Initialize
-    startRound();
-  </script>
-<script src="eai-header.js"></script>
-</body>
-</html>
+    startRound(); </script> <script src="eai-header.js"></script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

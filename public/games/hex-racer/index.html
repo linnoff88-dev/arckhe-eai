@@ -1,192 +1,77 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Hex Racer 3D - EAI Games</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
     }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0a0a1a;
-      touch-action: none;
-    }
-
-    #gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    #loading {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(180deg, #0a0a2a 0%, #1a1a3a 50%, #0a0a1a 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-    }
-
-    #loading.hidden {
-      display: none;
-    }
-
-    .loader-track {
-      width: 300px;
-      height: 20px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 10px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .loader-car {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 24px;
-      animation: drive 2s ease-in-out infinite;
-    }
-
-    @keyframes drive {
-      0% { left: -30px; }
-      100% { left: 300px; }
-    }
-
-    .loader-track::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 100%;
-      width: 100%;
-      background: repeating-linear-gradient(
-        90deg,
-        transparent,
-        transparent 20px,
-        rgba(78, 205, 196, 0.3) 20px,
-        rgba(78, 205, 196, 0.3) 40px
-      );
-      animation: trackMove 0.5s linear infinite;
-    }
-
-    @keyframes trackMove {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-40px); }
-    }
-
-    #loading h1 {
-      color: #fff;
-      font-family: 'Arial Black', sans-serif;
-      font-size: 42px;
-      margin-bottom: 10px;
-      text-shadow: 0 0 30px rgba(78, 205, 196, 0.5);
-      letter-spacing: 5px;
-    }
-
-    #loading .subtitle {
-      color: #4ECDC4;
-      font-family: Arial, sans-serif;
-      font-size: 18px;
-      margin-bottom: 40px;
-    }
-
-    #loading p {
-      color: #888;
-      font-family: Arial, sans-serif;
-      margin-top: 20px;
-      font-size: 14px;
-    }
-
-    .speed-lines {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      opacity: 0.1;
-    }
-
-    .speed-line {
-      position: absolute;
-      width: 2px;
-      height: 100px;
-      background: linear-gradient(180deg, transparent, #4ECDC4, transparent);
-      animation: speedLine 1s linear infinite;
-    }
-
-    @keyframes speedLine {
-      0% { transform: translateY(-100px); }
-      100% { transform: translateY(100vh); }
-    }
-  
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body>
-  <div id="loading">
-    <div class="speed-lines">
-      <div class="speed-line" style="left: 10%; animation-delay: 0s;"></div>
-      <div class="speed-line" style="left: 25%; animation-delay: 0.3s;"></div>
-      <div class="speed-line" style="left: 40%; animation-delay: 0.1s;"></div>
-      <div class="speed-line" style="left: 55%; animation-delay: 0.5s;"></div>
-      <div class="speed-line" style="left: 70%; animation-delay: 0.2s;"></div>
-      <div class="speed-line" style="left: 85%; animation-delay: 0.4s;"></div>
-    </div>
-    <h1>HEX RACER</h1>
-    <p class="subtitle">3D RACING</p>
-    <div class="loader-track">
-      <div class="loader-car">🏎️</div>
-    </div>
-    <p>Preparando os motores...</p>
-  </div>
-
-  <canvas id="gameCanvas"></canvas>
-
-  <script src="game.js"></script>
-  <script>
-    window.addEventListener('load', () => {
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"> <title>Hex Racer 3D - EAI Games</title> <style>*{margin:0;padding:0;box-sizing:border-box}body,html{width:100%;height:100%;overflow:hidden;background:#0a0a1a;touch-action:none}#gameCanvas{display:block;width:100%;height:100%}#loading{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,#0a0a2a 0,#1a1a3a 50%,#0a0a1a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100}#loading.hidden{display:none}.loader-track{width:300px;height:20px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;position:relative}.loader-car{position:absolute;top:50%;transform:translateY(-50%);font-size:24px;animation:drive 2s ease-in-out infinite}@keyframes drive{0%{left:-30px}100%{left:300px}}.loader-track::before{content:'';position:absolute;top:0;left:0;height:100%;width:100%;background:repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(78,205,196,.3) 20px,rgba(78,205,196,.3) 40px);animation:trackMove .5s linear infinite}@keyframes trackMove{0%{transform:translateX(0)}100%{transform:translateX(-40px)}}#loading h1{color:#fff;font-family:'Arial Black',sans-serif;font-size:42px;margin-bottom:10px;text-shadow:0 0 30px rgba(78,205,196,.5);letter-spacing:5px}#loading .subtitle{color:#4ecdc4;font-family:Arial,sans-serif;font-size:18px;margin-bottom:40px}#loading p{color:#888;font-family:Arial,sans-serif;margin-top:20px;font-size:14px}.speed-lines{position:absolute;width:100%;height:100%;overflow:hidden;opacity:.1}.speed-line{position:absolute;width:2px;height:100px;background:linear-gradient(180deg,transparent,#4ecdc4,transparent);animation:speedLine 1s linear infinite}@keyframes speedLine{0%{transform:translateY(-100px)}100%{transform:translateY(100vh)}}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div id="loading"> <div class="speed-lines"> <div class="speed-line" style="left:10%;animation-delay:0s"></div> <div class="speed-line" style="left:25%;animation-delay:.3s"></div> <div class="speed-line" style="left:40%;animation-delay:.1s"></div> <div class="speed-line" style="left:55%;animation-delay:.5s"></div> <div class="speed-line" style="left:70%;animation-delay:.2s"></div> <div class="speed-line" style="left:85%;animation-delay:.4s"></div> </div> <h1>HEX RACER</h1> <p class="subtitle">3D RACING</p> <div class="loader-track"> <div class="loader-car">🏎️</div> </div> <p>Preparando os motores...</p> </div> <canvas id="gameCanvas"></canvas> <script src="game.js"></script> <script> window.addEventListener('load', () => {
       setTimeout(() => {
         document.getElementById('loading').classList.add('hidden');
       }, 2000);
+    }); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
     });
-  </script>
-</body>
-</html>
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 
