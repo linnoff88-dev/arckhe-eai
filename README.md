@@ -1,29 +1,32 @@
-[![arckhe-eai — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-eai/public/games/animal-farm/index.html)
-
 # arckhe-eai — ARCKHÉ AI
 
-Conteúdo do ecossistema **ARCKHÉ AI** publicado neste repositório.
+[![arckhe-eai](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-eai/)
 
-**URL:** https://linnoff88-dev.github.io/arckhe-eai/public/games/animal-farm/index.html
+**Conteúdo completo:** [https://linnoff88-dev.github.io/arckhe-eai/](https://linnoff88-dev.github.io/arckhe-eai/)
 
-## Estrutura
+## O que há neste repositório
 
-| Pasta | Conteúdo |
-|---|---|
-| `.bmad-core/` | Conteúdo publicado |
-| `.claude/` | Conteúdo publicado |
-| `doc/` | Conteúdo publicado |
-| `docs/` | Conteúdo publicado |
-| `prisma/` | Conteúdo publicado |
-| `public/` | Conteúdo publicado |
-| `ref/` | Conteúdo publicado |
-| `src/` | Conteúdo publicado |
+- `doc`
+- `docs`
+- `index.html`
+- `next-env.d.ts`
+- `next.config.js`
+- `node_modules`
+- `package-lock.json`
+- `package.json`
+- `postcss.config.js`
+- `prisma`
+- `public`
+- `ref`
 
-## Navegação
+## Na mesma família (N12)
 
-- [Página publicada](https://linnoff88-dev.github.io/arckhe-eai/public/games/animal-farm/index.html)
-- [Repositório](https://github.com/linnoff88-dev/arckhe-eai)
+Outros projetos do núcleo **N12** — 3D, visual e criativo:
+
+- [astra3d](https://linnoff88-dev.github.io/arckhe-astra3d/guia/)
+- [foto-muda-so-o-detalhe](https://linnoff88-dev.github.io/arckhe-foto-muda-so-o-detalhe/guia/)
+- [astra63-lab](https://linnoff88-dev.github.io/arckhe-astra63-lab/guia/)
 
 ---
 
-ARCKHÉ AI · [linnoff88-dev/arckhe-eai](https://github.com/linnoff88-dev/arckhe-eai)
+ARCKHÉ AI · [arckhe-eai](https://github.com/linnoff88-dev/arckhe-eai)
